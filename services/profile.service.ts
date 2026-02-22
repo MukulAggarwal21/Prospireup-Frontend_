@@ -15,8 +15,8 @@ export type SocialLinks = {
     email?: string;
     linkedin?: string;
     website?: string;
-    instagram?:string ;
-    twitter?:string
+    instagram?: string;
+    twitter?: string
 };
 
 export type TeamMember = {
@@ -113,7 +113,12 @@ const COMPANY_PROFILE: CompanyProfile = {
         linkedin: 'https://linkedin.com/company/dealljob',
         website: 'https://dealljob.com',
     },
-    about: `Deall Jobs is Indonesia's largest job portal & mentoring platform...`,
+    about: `Deall Jobs is Indonesia’s largest job portal and mentoring platform, helping students and young professionals secure internships and full-time roles at top Indonesian companies. Beyond job listings, Deall is transforming how Indonesian talent connects with employers by democratizing access to career information and opportunities.
+Recognizing that many ambitious and capable students lack the right exposure and guidance, Deall aims to bridge that gap — empowering Indonesian youth to develop their potential and build a better future.
+
+Founded by a Harvard graduate, Deall has grown into a strong and mission-driven team. Within just one year, the company amassed over 2 million users, secured funding from Y Combinator, and was awarded Best App of 2021 by Google Play — outperforming several unicorns and other major competitors.
+
+Deall is looking for passionate and committed individuals who thrive in fast-paced, entrepreneurial environments. Team members work closely with leadership to drive meaningful impact for Indonesia’s youth. Proficiency in both Bahasa Indonesia and English is preferred.`,
     team: [
         {
             id: 'emp_001',
