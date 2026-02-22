@@ -52,8 +52,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                         onToggleRightSidebar={() => setIsRightSidebarOpen(true)}
                     />
                 ) : (
-                    /* In Next.js, children replaces React Router's <Outlet /> */
-                    <>{children}</>
+                    /* flex + h-full so child pages (Messages, etc.) can fill all space */
+                    <div className="flex flex-col flex-1 h-full min-h-0">
+                        {children}
+                    </div>
                 )}
             </div>
 

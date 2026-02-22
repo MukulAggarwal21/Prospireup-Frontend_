@@ -162,7 +162,12 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
                     />
                     <MenuItem icon={Icons.Bookmarks} label="Bookmarks" />
                     <MenuItem icon={Icons.Blog} label="Blog" hasSubmenu />
-                    <MenuItem icon={Icons.Messages} label="Messages" />
+                    <MenuItem
+                        icon={Icons.Messages}
+                        label="Messages"
+                        active={isActive('/dashboard/messages')}
+                        onClick={() => handleNavigation('/dashboard/messages')}
+                    />
                     <MenuItem
                         icon={Icons.Payment}
                         label="Payment History"

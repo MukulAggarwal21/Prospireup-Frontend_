@@ -5,3 +5,6 @@ export { default as useProfile } from './useProfile';
 
 // Re-export all hooks from useFreelanceData
 export * from './useFreelanceData';
+
+// Messages hook
+export { useMessages } from './useMessages';
