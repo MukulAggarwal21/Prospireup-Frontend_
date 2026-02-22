@@ -1,0 +1,79 @@
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { Sidebar, RightSidebar, DashboardMain } from '@/features/dashboard';
+
+interface DashboardLayoutProps {
+    children: React.ReactNode;
+}
+
+export default function DashboardLayout({ children }: DashboardLayoutProps) {
+    const pathname = usePathname();
+
+    // Check if we are on the main dashboard overview
+    const isOverview = pathname === '/dashboard' || pathname === '/dashboard/';
+    // Check if we are in the freelance section (freelance has its own right sidebar)
+    const isFreelanceSection = pathname.startsWith('/dashboard/freelance');
+
+    // Mobile Sidebar States
+    const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
+    const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+
+    // Close sidebars on route change
+    useEffect(() => {
+        setIsLeftSidebarOpen(false);
+        setIsRightSidebarOpen(false);
+    }, [pathname]);
+
+    return (
+        <div className="h-screen overflow-hidden bg-white text-zinc-900 flex relative antialiased selection:bg-blue-100 selection:text-blue-900">
+
+            {/* Left Sidebar - Responsive Wrapper */}
+            <div className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out xl:translate-x-0 xl:static xl:inset-auto ${isLeftSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                }`}>
+                <Sidebar onClose={() => setIsLeftSidebarOpen(false)} />
+            </div>
+
+            {/* Mobile Overlay for Left Sidebar */}
+            {isLeftSidebarOpen && (
+                <div
+                    className="fixed inset-0 bg-black/40 z-40 xl:hidden backdrop-blur-sm"
+                    onClick={() => setIsLeftSidebarOpen(false)}
+                />
+            )}
+
+            {/* Main Content Area */}
+            <div className="flex-1 min-w-0 flex flex-col h-full relative">
+                {/* If isOverview is true, render DashboardMain with mobile props */}
+                {isOverview ? (
+                    <DashboardMain
+                        onToggleLeftSidebar={() => setIsLeftSidebarOpen(true)}
+                        onToggleRightSidebar={() => setIsRightSidebarOpen(true)}
+                    />
+                ) : (
+                    /* In Next.js, children replaces React Router's <Outlet /> */
+                    <>{children}</>
+                )}
+            </div>
+
+            {/* RightSidebar — Only for the main overview, NOT for freelance */}
+            {isOverview && (
+                <>
+                    <div className={`fixed inset-y-0 right-0 z-50 transform transition-transform duration-300 ease-in-out xl:translate-x-0 xl:static xl:inset-auto ${isRightSidebarOpen ? 'translate-x-0' : 'translate-x-full'
+                        }`}>
+                        <RightSidebar onClose={() => setIsRightSidebarOpen(false)} />
+                    </div>
+
+                    {/* Mobile Overlay for Right Sidebar */}
+                    {isRightSidebarOpen && (
+                        <div
+                            className="fixed inset-0 bg-black/40 z-40 xl:hidden backdrop-blur-sm"
+                            onClick={() => setIsRightSidebarOpen(false)}
+                        />
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
