@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
         hostname: 'randomuser.me',
         pathname: '/api/portraits/**',
       },
+      {
+        // Blog featured images via Lorem Picsum
+        protocol: 'https',
+        hostname: 'picsum.photos',
+      },
     ],
   },
 };
