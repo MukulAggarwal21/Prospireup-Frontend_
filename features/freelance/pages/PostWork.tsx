@@ -1,40 +1,54 @@
+/**
+ * PostWork — Page shell for the "Post a Freelance Work" feature
+ *
+ * Follows the established pattern from other freelance sub-pages:
+ * - Top bar with breadcrumb and notification bell
+ * - Scrollable content area containing the PostWorkForm
+ *
+ * The form logic lives in components/post-work/PostWorkForm.tsx
+ * to maintain clean separation between page shell and business logic.
+ */
+
 import React, { memo } from 'react';
-import { Menu, Bell, CheckCircle2, Star, AlertCircle } from 'lucide-react';
+import { Menu, Bell } from 'lucide-react';
+import PostWorkForm from '../components/post-work/PostWorkForm';
 
-
-
-const CompletedWork = memo(() => {
-    // In Next.js App Router, sidebar toggle is handled by the parent layout
-    const onToggleLeftSidebar = () => { };
-
+const PostWork = memo(() => {
     return (
         <div className="flex-1 h-full bg-white flex flex-col overflow-hidden">
-            {/* Top Bar */}
-            <div className="h-[52px] flex items-center justify-between px-5 shrink-0 bg-white z-20 border-b border-zinc-100/50">
+            {/* Top Bar — consistent with all freelance sub-pages */}
+            <header className="h-13 flex items-center justify-between px-5 shrink-0 bg-white z-20 border-b border-zinc-100/50">
                 <div className="flex items-center gap-3 text-zinc-400">
-                    <div onClick={onToggleLeftSidebar} className="xl:cursor-default cursor-pointer xl:pointer-events-none hover:text-zinc-600 transition-colors">
+                    <div className="xl:cursor-default cursor-pointer xl:pointer-events-none hover:text-zinc-600 transition-colors">
                         <Menu size={18} />
                     </div>
-                    <span className="text-[13px] font-normal">Freelance / Post a Work</span>
+                    <nav aria-label="Breadcrumb">
+                        <span className="text-[13px] font-normal">
+                            Freelance / Post Freelance Work
+                        </span>
+                    </nav>
                 </div>
                 <div className="flex items-center gap-5">
-                    <div className="relative cursor-pointer"><Bell size={18} className="text-zinc-400" /></div>
+                    <button
+                        type="button"
+                        className="relative cursor-pointer hover:text-zinc-600 transition-colors"
+                        aria-label="Notifications"
+                    >
+                        <Bell size={18} className="text-zinc-400" />
+                    </button>
                 </div>
-            </div>
+            </header>
 
-            {/* Content */}
-            <div className="flex-1 px-5 pb-4 pt-4 flex flex-col min-h-0 overflow-hidden">
-                <div className="mb-4 shrink-0">
-                    <h1 className="text-[20px] font-bold text-zinc-900 tracking-tight">Posted Work</h1>
-                    <p className="text-[12px] text-zinc-500 mt-0.5">Review your Posted projects and earnings</p>
+            {/* Scrollable form content */}
+            <main className="flex-1 overflow-y-auto no-scrollbar">
+                <div className="px-5 md:px-6 lg:px-8 xl:px-10 py-6">
+                    <PostWorkForm />
                 </div>
-
-
-            </div>
+            </main>
         </div>
     );
 });
 
-CompletedWork.displayName = 'CompletedWork';
+PostWork.displayName = 'PostWork';
 
-export default CompletedWork;
+export default PostWork;

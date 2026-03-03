@@ -16,7 +16,6 @@ import {
     MessageSquare,
     Users,
     ClipboardCheck,
-    MonitorPlay
 } from 'lucide-react';
 
 const Icons = {
@@ -58,7 +57,7 @@ interface StatCardProps {
 }
 
 const StatCard = ({ icon: Icon, title, value }: StatCardProps) => (
-    <div className="bg-white border border-zinc-200 rounded-lg p-3.5 flex flex-col justify-between hover:shadow-md hover:border-zinc-300 transition-all cursor-pointer group shadow-sm h-[108px]">
+    <div className="bg-white border border-zinc-200 rounded-lg p-3.5 flex flex-col justify-between hover:shadow-md hover:border-zinc-300 transition-all cursor-pointer group shadow-sm h-27">
         <div className="flex justify-between items-start w-full">
             <div className="w-8 h-8 bg-zinc-50 rounded-lg flex items-center justify-center border border-zinc-100 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-colors shrink-0">
                 <Icon />
@@ -107,7 +106,7 @@ const DashboardMain = ({ onToggleLeftSidebar, onToggleRightSidebar }: DashboardM
     return (
         <div className="flex-1 h-full bg-white flex flex-col overflow-hidden">
             {/* Top Bar - Minimal */}
-            <div className="h-[60px] flex items-center justify-between px-4 md:px-6 shrink-0 bg-white z-20">
+            <div className="h-15 flex items-center justify-between px-4 md:px-6 shrink-0 bg-white z-20">
                 <div className="flex items-center gap-3 text-zinc-400">
                     {/* Mobile Sidebar Toggle */}
                     <div onClick={onToggleLeftSidebar} className="xl:cursor-default cursor-pointer xl:pointer-events-none hover:text-zinc-600 transition-colors">
@@ -136,7 +135,7 @@ const DashboardMain = ({ onToggleLeftSidebar, onToggleRightSidebar }: DashboardM
                 {/* 1. Greeting Section */}
                 <div className="mb-4 shrink-0">
                     <h1 className="text-[20px] md:text-[24px] font-bold text-zinc-900 mb-0.5 tracking-tight">Hello Shubham <span className="inline-block animate-wave">👋🏻</span></h1>
-                    <p className="text-[13px] md:text-[14px] text-zinc-500">Here's your ProspireUp overview for a productive day.</p>
+                    <p className="text-[13px] md:text-[14px] text-zinc-500"> Here&apos;s your ProspireUp overview for a productive day.</p>
                 </div>
 
                 {/* 2. Stats Row - Responsive Grid */}
@@ -153,7 +152,7 @@ const DashboardMain = ({ onToggleLeftSidebar, onToggleRightSidebar }: DashboardM
                     {/* Left Column: What's Happening Today */}
                     <div className="w-full xl:w-[32%] flex flex-col shrink-0">
                         <div className="border border-zinc-200 rounded-sm p-4 h-full flex flex-col bg-white shadow-sm overflow-hidden">
-                            <h2 className="text-[16px] md:text-[17px] font-bold text-zinc-900 mb-3 shrink-0 px-1">What's Happening Today!</h2>
+                            <h2 className="text-[16px] md:text-[17px] font-bold text-zinc-900 mb-3 shrink-0 px-1"> What&apos;s Happening Today!</h2>
                             <div className="flex flex-col gap-2 flex-1 min-h-0">
                                 <SideStatItem icon={Icons.Applications} title="Today's New Applications" value="1,251" />
                                 <SideStatItem icon={Icons.Interview} title="Interview Scheduled" value="162" />
@@ -164,7 +163,7 @@ const DashboardMain = ({ onToggleLeftSidebar, onToggleRightSidebar }: DashboardM
                     </div>
 
                     {/* Right Column: Detailed Lists - Dynamic Panels */}
-                    <div className="flex-1 flex flex-col min-h-0 h-[600px] xl:h-auto">
+                    <div className="flex-1 flex flex-col min-h-0 h-150 xl:h-auto">
                         <div className="border border-zinc-200 xl:border-l-0 xl:border-r-zinc-200 p-5 h-full flex flex-col bg-white shadow-sm overflow-hidden rounded-md xl:rounded-r-md xl:rounded-l-none">
                             <StatsPanel />
                         </div>
