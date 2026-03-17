@@ -57,6 +57,28 @@
   }
 }
 
+/* Shimmer animation for CTA buttons */
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+
+  100% {
+    background-position: -200% center;
+  }
+}
+
+/* Marquee animation for scrolling strip */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 /* Typing indicator bounce animation */
 @keyframes typing-dot {
 
