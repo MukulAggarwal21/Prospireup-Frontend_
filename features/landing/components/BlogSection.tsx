@@ -73,7 +73,7 @@ export default function BlogSection({ onJoinClick }: BlogSectionProps) {
                                     <div className="flex items-center gap-3 sm:gap-4 text-xs text-slate-500 mb-2 uppercase tracking-widest flex-wrap">
                                         <span>{post.daysAgo}</span>
                                         <span>•</span>
-                                        <span>Prosperita Team</span>
+                                        <span>ProspireUp Team</span>
                                     </div>
                                     <h3 className="text-xl sm:text-2xl font-serif text-slate-900 leading-tight group-hover:text-[#3b82f6] transition-colors">
                                         {post.title}
