@@ -163,7 +163,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
             justify-start so flex children flow from the top padding down.
           - sm: pt-24
           - lg+: pt-28, justify-center — restores the desktop vertical-centred look. */}
-      <Section className="min-h-screen flex flex-col justify-start lg:justify-center px-4 sm:px-6 md:px-12 pt-20 sm:pt-24 lg:pt-28 relative overflow-hidden">
+      <Section className="min-h-screen flex flex-col justify-start lg:justify-center px-4 sm:px-6 md:px-12 pt-24 sm:pt-40 lg:pt-28 relative overflow-hidden">
         {/* Background Imagery — decorative, hidden on small screens for performance */}
         <div className="absolute top-0 right-0 w-full sm:w-[80vw] lg:w-[70vw] h-full overflow-hidden select-none pointer-events-none z-0">
           <motion.img
