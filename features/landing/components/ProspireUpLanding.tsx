@@ -19,6 +19,7 @@ import {
   ArrowUp,
 } from 'lucide-react';
 import LoginSignupModal from './LoginSignupModal';
+
 // In Next.js, static assets in public/ are referenced by their URL path
 const logo = '/assets/logowithoutback.png';
 
@@ -76,30 +77,28 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
         style={{ scaleX }}
       />
 
-      {/* Navigation: Minimal & Floating */}
+      {/* ============================================================
+          NAVIGATION — Responsive Strategy:
+          - Mobile (<lg): Logo + hamburger only in the navbar.
+            Menu items live in a collapsible dropdown beneath.
+          - Desktop (lg+): Full floating pill menu + sign-in button.
+          ============================================================ */}
       <motion.nav
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       >
         <div className={`w-full transition-all duration-300 ${hasScrolled ? 'px-3 md:px-5 py-2 bg-white/72 border-b border-slate-200/70 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none' : 'px-3 md:px-5 py-2 bg-transparent border-transparent shadow-none backdrop-blur-none'}`}>
           <div className="flex items-center justify-between">
 
-            {/* Logo */}
+            {/* Logo — scales from h-12 on mobile to h-20 on desktop */}
             <div className="flex gap-3">
               <img
                 src={logo}
                 alt="ProspireUp"
-                className="h-16 md:h-20 w-auto object-contain"
+                className="h-12 sm:h-14 md:h-16 lg:h-20 w-auto object-contain"
               />
             </div>
-          {/* <div className={`flex gap-3 transition-all duration-300 items-center rounded-xl border ${hasScrolled ? 'h-12 bg-white/80 backdrop-blur-md shadow-md border-slate-100 px-4' : 'h-auto border-transparent px-0'}`}>
-              <img
-                src={logo}
-                alt="ProspireUp"
-                className="h-20 w-auto object-contain transition-all duration-300"
-              />
-            </div> */}
 
-            {/* Desktop Menu */}
+            {/* Desktop Menu — hidden below lg */}
             <div className={`hidden lg:flex items-center gap-7 transition-all duration-300 rounded-full ${hasScrolled ? 'px-6 py-2 border border-slate-200/80 bg-white shadow-[0_10px_22px_-18px_rgba(15,23,42,0.35)]' : 'px-6 py-2 border border-transparent bg-transparent shadow-none'}`}>
               {navItems.map((item) => (
                 <a key={item} href={`#${item.toLowerCase()}`} className="text-sm font-medium hover:text-[#3b82f6] transition-colors uppercase tracking-widest text-slate-700">
@@ -108,7 +107,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               ))}
             </div>
 
-            {/* Mobile Menu & Actions */}
+            {/* Actions: Sign In (desktop) + Hamburger (mobile) */}
             <div className="flex items-center gap-4">
               <button
                 onClick={onSignIn}
@@ -116,6 +115,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               >
                 Sign In
               </button>
+              {/* Hamburger — visible below lg */}
               <button
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className={`lg:hidden h-10 w-10 rounded-full border flex items-center justify-center text-slate-800 transition-all duration-300 ${hasScrolled ? 'border-slate-200/80 bg-white/65 backdrop-blur-md' : 'border-slate-300/80 bg-transparent backdrop-blur-none'}`}
@@ -126,6 +126,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
             </div>
           </div>
 
+          {/* Mobile Dropdown Menu */}
           {isMenuOpen && (
             <div className="mt-3 lg:hidden rounded-3xl border border-white/80 bg-white/75 backdrop-blur-xl shadow-[0_16px_38px_-30px_rgba(15,23,42,0.38)] px-5 py-4">
               <div className="flex flex-col gap-4">
@@ -154,10 +155,10 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
         </div>
       </motion.nav>
 
-      {/* HERO SECTION: The Statement */}
-      <Section className="min-h-screen flex flex-col justify-center px-6 md:px-12 pt-32 relative overflow-hidden">
-        {/* Background Imagery */}
-        <div className="absolute top-0 right-0 w-[70vw] h-full overflow-hidden select-none pointer-events-none z-0">
+      {/* Hero Section */}
+      <Section className="min-h-screen flex flex-col justify-center px-4 sm:px-6 md:px-12 pt-28 sm:pt-32 relative overflow-hidden">
+        {/* Background Imagery — decorative, hidden on small screens for performance */}
+        <div className="absolute top-0 right-0 w-full sm:w-[80vw] lg:w-[70vw] h-full overflow-hidden select-none pointer-events-none z-0">
           <motion.img
             style={{ scale: 1.2 }}
             src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop"
@@ -167,116 +168,9 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
           {/* Seamless Blending Masks */}
           <div className="absolute inset-0 bg-gradient-to-l from-transparent via-white/50 to-white" />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white" />
-        </div >
-
-        {/* <div className="max-w-[1800px] mx-auto w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 relative">
-          <div className="lg:col-span-8">
-            <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
-              <div className="flex items-center gap-4 mb-6">
-                <span className="h-[1px] w-12 bg-[#3b82f6]" />
-                <span className="text-[#3b82f6] uppercase tracking-[0.3em] text-xs font-bold">The Gold Standard</span>
-              </div>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.2 }}
-              className="text-6xl md:text-8xl lg:text-[7rem] font-serif leading-[0.9] text-slate-900 mb-8"
-            >
-              Elite Finance <br />
-              <span className="italic font-light text-slate-400">Re-imagined.</span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.4 }}
-              className="text-xl text-slate-500 max-w-xl leading-relaxed mb-12"
-            >
-              The definitive ecosystem for Chartered Accountants and Finance Professionals to forge connections, secure premium roles, and dominate the market.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-6"
-            >
-              <button className="group relative bg-[#3b82f6] text-white px-8 py-4 rounded-none overflow-hidden">
-                <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-                <span className="relative z-10 group-hover:text-[#3b82f6] transition-colors flex items-center gap-3 font-bold uppercase tracking-wider text-sm">
-                  Start Your Legacy <ArrowRight className="w-4 h-4" />
-                </span>
-              </button>
-              <button className="flex items-center gap-3 px-8 py-4 border border-slate-200 hover:bg-slate-50 transition-colors text-sm font-bold uppercase tracking-wider text-slate-900 bg-white/80 backdrop-blur-md shadow-sm">
-                <Play className="w-4 h-4 fill-slate-900" />
-                Explore Ecosystem
-              </button>
-            </motion.div>
-          </div>
-
-
-        </div> */}
-
-        {/* <div className="max-w-[1800px] mx-auto w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 relative">
-  <div className="lg:col-span-8">
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1 }}
-    >
-      <div className="flex items-center gap-4 mb-6">
-        <span className="h-[1px] w-12 bg-[#3b82f6]" />
-        <span className="text-[#3b82f6] uppercase tracking-[0.3em] text-xs font-bold">
-          Built for Chartered Accountants
-        </span>
-      </div>
-    </motion.div>
-
-    <motion.h1
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.2 }}
-      className="text-6xl md:text-8xl lg:text-[6rem] font-serif leading-[0.9] text-slate-900 mb-8"
-    >
-      The Professional Home <br />
-      <span className="italic font-light text-slate-400">
-        for Financial Experts. 
-      </span>
-    </motion.h1>
-
-    <motion.p
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.4 }}
-      className="text-xl text-slate-500 max-w-xl leading-relaxed mb-12"
-    >
-      Jobs, articleship, and freelancing — unified into one verified ecosystem
-      designed exclusively for the CA community to grow careers with clarity,
-      credibility, and control.
-    </motion.p>
-
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.6 }}
-      className="flex flex-col sm:flex-row gap-6"
-    >
-      <button className="group relative bg-[#3b82f6] text-white px-8 py-4 rounded-none overflow-hidden">
-        <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-        <span className="relative z-10 group-hover:text-[#3b82f6] transition-colors flex items-center gap-3 font-bold uppercase tracking-wider text-sm">
-          Create Your CA Profile <ArrowRight className="w-4 h-4" />
-        </span>
-      </button>
-
-      <button className="flex items-center gap-3 px-8 py-4 border border-slate-200 hover:bg-slate-50 transition-colors text-sm font-bold uppercase tracking-wider text-slate-900 bg-white/80 backdrop-blur-md shadow-sm">
-        <Play className="w-4 h-4 fill-slate-900" />
-        Explore Opportunities
-      </button>
-    </motion.div>
-  </div>
-</div> */}
+          {/* Extra overlay on mobile so text is always readable */}
+          <div className="absolute inset-0 bg-white/60 sm:bg-white/30 lg:bg-transparent" />
+        </div>
 
         <div className="max-w-[1800px] mx-auto w-full z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 relative">
           <div className="lg:col-span-8">
@@ -286,18 +180,24 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               transition={{ duration: 1 }}
             >
               <div className="flex items-center gap-4 mb-6">
-                <span className="h-[1px] w-12 bg-[#3b82f6]" />
-                <span className="text-[#3b82f6] uppercase tracking-[0.3em] text-[11px] font-bold">
+                <span className="h-[1px] w-8 sm:w-12 bg-[#3b82f6]" />
+                <span className="text-[#3b82f6] uppercase tracking-[0.3em] text-[10px] sm:text-[11px] font-bold">
                   Built for Chartered Accountants
                 </span>
               </div>
             </motion.div>
 
+            {/* Fluid heading: mobile-first font scaling.
+                At 820px (md) text-5xl still overflows on the italic subtitle
+                because the italic glyph width is wider than normal.
+                Solution: Use text-4xl through md:text-5xl, then unlock
+                the large serif size only at lg (1024px+) where the column
+                grid provides proper containment. */}
             <motion.h1
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.2 }}
-              className="text-5xl md:text-7xl lg:text-[5.25rem] font-serif leading-[1] text-slate-900 mb-8"
+              className="text-[2rem] sm:text-[2.5rem] md:text-[2.75rem] lg:text-[5.25rem] font-serif leading-[1.1] text-slate-900 mb-6 sm:mb-8"
             >
               The Professional Home <br />
               <span className="italic font-light text-slate-400">
@@ -309,113 +209,108 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.4 }}
-              className="text-lg text-slate-500 max-w-xl leading-relaxed mb-12"
+              className="text-base sm:text-lg text-slate-500 max-w-xl leading-relaxed mb-8 sm:mb-12"
             >
               Jobs, articleship, and freelancing — unified into one verified ecosystem
               designed exclusively for the CA community to grow careers with clarity,
               credibility, and control.
             </motion.p>
 
+            {/* CTA Buttons — stack on mobile, row on sm+ */}
             <motion.div
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-6"
+              className="flex flex-col sm:flex-row gap-4 sm:gap-6"
             >
-              <button className="group relative bg-[#3b82f6] text-white px-8 py-4 rounded-none overflow-hidden">
+              <button className="group relative bg-[#3b82f6] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-none overflow-hidden">
                 <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-                <span className="relative z-10 group-hover:text-[#3b82f6] transition-colors flex items-center gap-3 font-bold uppercase tracking-wider text-sm">
+                <span className="relative z-10 group-hover:text-[#3b82f6] transition-colors flex items-center justify-center gap-3 font-bold uppercase tracking-wider text-sm">
                   Create Your CA Profile <ArrowRight className="w-4 h-4" />
                 </span>
               </button>
 
-              <button className="flex items-center gap-3 px-8 py-4 border border-slate-200 hover:bg-slate-50 transition-colors text-sm font-bold uppercase tracking-wider text-slate-900 bg-white/80 backdrop-blur-md shadow-sm">
+              <button className="flex items-center justify-center gap-3 px-6 sm:px-8 py-3 sm:py-4 border border-slate-200 hover:bg-slate-50 transition-colors text-sm font-bold uppercase tracking-wider text-slate-900 bg-white/80 backdrop-blur-md shadow-sm">
                 <Play className="w-4 h-4 fill-slate-900" />
                 Explore Opportunities
               </button>
             </motion.div>
           </div>
         </div>
+      </Section>
 
-        {/* Floating Stats Ticker */}
-        {/* <div className="absolute bottom-12 right-0 left-0 border-t border-slate-100 bg-white/80 backdrop-blur-sm py-6 overflow-hidden">
-          <div className="flex animate-scroll whitespace-nowrap gap-24 px-6">
-            {[
-              { label: "Active Roles", val: "2,450+" },
-              { label: "Total Valuation", val: "$45M+" },
-              { label: "Hiring Partners", val: "500+" },
-              { label: "Avg. Salary Hike", val: "145%" },
-              { label: "Community", val: "50k+" },
-              { label: "Active Roles", val: "2,450+" },
-              { label: "Total Valuation", val: "$45M+" },
-              { label: "Hiring Partners", val: "500+" },
-            ].map((stat, i) => (
-              <div key={i} className="flex flex-col">
-                <span className="text-[10px] uppercase tracking-widest text-slate-400 mb-1">{stat.label}</span>
-                <span className="text-2xl font-serif text-slate-900">{stat.val}</span>
-              </div>
-            ))}
-          </div>
-        </div> */}
-      </Section >
-
-      {/* SECTION 2: The Manifesto (Large Typography) */}
-      < Section className="py-32 px-6 md:px-12 border-t border-slate-100 bg-[#FAFAFA]" >
-        <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16">
+      {/* ============================================================
+          SECTION 2: The Manifesto — Responsive Strategy:
+          - Mobile: Stacked single-column layout.
+          - Tablet (md): Partial grid hints.
+          - Desktop (lg): 12-col grid, label at 4, text at 8.
+          Trait grid always 2-col on sm+, 4-col on md+.
+          ============================================================ */}
+      <Section className="py-20 sm:py-24 md:py-32 px-4 sm:px-6 md:px-12 border-t border-slate-100 bg-[#FAFAFA]">
+        <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div className="lg:col-span-4">
             <span className="text-[#3b82f6] text-sm font-bold uppercase tracking-widest mb-4 block">01 — The Mission</span>
-            <h2 className="text-4xl font-serif text-slate-900">Not just a job board. <br /> A career foundry.</h2>
+            <h2 className="text-3xl sm:text-4xl font-serif text-slate-900">Not just a job board. <br /> A career foundry.</h2>
           </div>
           <div className="lg:col-span-8">
-            <p className="text-2xl md:text-4xl leading-tight text-slate-500 font-light">
+            <p className="text-xl sm:text-2xl md:text-4xl leading-tight text-slate-500 font-light">
               We built <span className="text-slate-900 font-serif italic">ProspireUp</span> because the standard wasn't high enough.
               In a world of generic platforms, we created a sanctuary for <span className="text-slate-900 border-b border-[#3b82f6]">excellence</span>.
               Whether you are a seasoned CA or an aspiring CMA, this is where your potential meets opportunity.
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-20">
+            {/* 2→4 col grid for traits */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mt-12 sm:mt-20">
               {['Verified', 'Encrypted', 'Premium', 'Global'].map((trait) => (
                 <div key={trait} className="flex items-center gap-3 text-slate-500">
-                  <CheckCircle className="w-5 h-5 text-[#3b82f6]" />
+                  <CheckCircle className="w-5 h-5 text-[#3b82f6] shrink-0" />
                   <span className="uppercase tracking-wider text-sm">{trait}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </Section >
+      </Section>
 
-      {/* SECTION 3: The Bento Ecosystem */}
-      < Section className="py-32 px-6 md:px-12 bg-white" >
+      {/* ============================================================
+          SECTION 3: Bento Ecosystem — Responsive Strategy:
+          - Mobile: Cards stack (1-col). Fixed row height removed.
+          - Tablet (md): 3-col grid, heights auto.
+          - Desktop (md+): 3-col with auto-rows-[400px].
+          The large orbit animation widget is hidden on mobile to
+          prevent overflow; shown from md+.
+          ============================================================ */}
+      <Section className="py-20 sm:py-32 px-4 sm:px-6 md:px-12 bg-white">
         <div className="max-w-[1800px] mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-end mb-20">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 sm:mb-20 gap-4">
             <div>
               <span className="text-[#3b82f6] text-sm font-bold uppercase tracking-widest mb-2 block">02 — The Ecosystem</span>
-              <h2 className="text-5xl md:text-6xl font-serif text-slate-900">Construct Your Career</h2>
+              <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif text-slate-900">Construct Your Career</h2>
             </div>
-            <button className="hidden md:flex items-center gap-2 text-slate-900 hover:text-[#3b82f6] transition-colors uppercase tracking-widest text-sm font-bold mt-8 md:mt-0">
+            <button className="hidden md:flex items-center gap-2 text-slate-900 hover:text-[#3b82f6] transition-colors uppercase tracking-widest text-sm font-bold">
               View All Features <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[400px]">
+          {/* Bento Grid — 1-col mobile, 3-col md+ with fixed row height */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:auto-rows-[400px]">
+
             {/* Card 1: Large Span */}
-            <div className="md:col-span-2 relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500">
+            <div className="md:col-span-2 relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 min-h-[280px] sm:min-h-[340px]">
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/20 to-transparent z-10" />
               <img
                 src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2600&auto=format&fit=crop"
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 alt="Jobs"
               />
-              <div className="absolute bottom-8 left-8 z-20">
-                <Briefcase className="w-10 h-10 text-[#3b82f6] mb-4" />
-                <h3 className="text-3xl font-serif text-slate-900 mb-2">Premium Opportunities</h3>
-                <p className="text-slate-700 font-medium max-w-md">Access verified roles from the Big 4 and top Fortune 500 companies, curated specifically for finance professionals.</p>
+              <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-8 z-20">
+                <Briefcase className="w-8 sm:w-10 h-8 sm:h-10 text-[#3b82f6] mb-3 sm:mb-4" />
+                <h3 className="text-2xl sm:text-3xl font-serif text-slate-900 mb-2">Premium Opportunities</h3>
+                <p className="text-slate-700 font-medium max-w-md text-sm sm:text-base">Access verified roles from the Big 4 and top Fortune 500 companies, curated specifically for finance professionals.</p>
               </div>
             </div>
 
             {/* Card 2: Vertical */}
-            <div className="relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 p-8 flex flex-col justify-between">
-              {/* Image Background */}
+            <div className="relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 p-6 sm:p-8 flex flex-col justify-between min-h-[280px]">
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent z-10" />
               <img
                 src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2600&auto=format&fit=crop"
@@ -425,36 +320,33 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               <div className="absolute top-0 right-0 p-32 bg-[#3b82f6]/5 blur-[100px] rounded-full z-20" />
               <ArrowUpRight className="w-8 h-8 text-slate-900 self-end opacity-0 group-hover:opacity-100 transition-opacity duration-300 relative z-20" />
               <div className="relative z-20">
-                <Globe className="w-10 h-10 text-emerald-600 mb-6" />
-                <h3 className="text-2xl font-serif text-slate-900 mb-2">Freelance Hub</h3>
+                <Globe className="w-8 sm:w-10 h-8 sm:h-10 text-emerald-600 mb-4 sm:mb-6" />
+                <h3 className="text-xl sm:text-2xl font-serif text-slate-900 mb-2">Freelance Hub</h3>
                 <p className="text-sm text-slate-700 font-medium">Perform audits, tax filing, and consultation on your terms. Monetize your expertise.</p>
               </div>
             </div>
 
             {/* Card 3: Standard */}
-            <div className="relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 p-8">
-              {/* Image Background */}
+            <div className="relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 p-6 sm:p-8 min-h-[280px]">
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/30 to-transparent z-10" />
               <img
                 src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?q=80&w=2600&auto=format&fit=crop"
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 alt="Community"
               />
-
               <div className="h-full flex flex-col justify-end relative z-20">
-                <Users className="w-10 h-10 text-purple-600 mb-6" />
-                <h3 className="text-2xl font-serif text-slate-900 mb-2">Peer Network</h3>
+                <Users className="w-8 sm:w-10 h-8 sm:h-10 text-purple-600 mb-4 sm:mb-6" />
+                <h3 className="text-xl sm:text-2xl font-serif text-slate-900 mb-2">Peer Network</h3>
                 <p className="text-sm text-slate-700 font-medium">Connect with fellow CAs and mentors to share insights and opportunities.</p>
               </div>
             </div>
 
-            {/* Card 4: Standard */}
-            <div className="md:col-span-2 relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 flex flex-col md:flex-row items-stretch">
+            {/* Card 4: Precision Tools */}
+            <div className="md:col-span-2 relative group overflow-hidden rounded-2xl bg-white border border-slate-100 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-all duration-500 flex flex-col md:flex-row items-stretch min-h-[300px]">
 
-              {/* ================= LEFT SECTION ================= */}
-              <div className="relative flex-1 p-10 overflow-hidden h-full flex items-center">
-
-                {/* Background Image (FULL HEIGHT) */}
+              {/* LEFT SECTION */}
+              <div className="relative flex-1 p-8 sm:p-10 overflow-hidden h-full flex items-center">
+                {/* Background Image */}
                 <div className="absolute inset-0 z-0">
                   <img
                     src="https://images.unsplash.com/photo-1639322537231-2f206e06af84?q=80&w=2600&auto=format&fit=crop"
@@ -463,13 +355,12 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/70 to-white/30" />
                 </div>
-
                 {/* Left Content */}
                 <div className="relative z-10 max-w-md">
-                  <h3 className="text-3xl font-serif text-slate-900 mb-4">
+                  <h3 className="text-2xl sm:text-3xl font-serif text-slate-900 mb-4">
                     Precision Tools
                   </h3>
-                  <p className="text-slate-700 font-medium mb-6">
+                  <p className="text-slate-700 font-medium mb-6 text-sm sm:text-base">
                     From Resume Scorers (ATS) to Salary Estimators. We provide the arsenal you need to win.
                   </p>
                   <button className="text-xs font-bold uppercase tracking-widest text-[#3b82f6] hover:text-[#2563eb] transition-colors">
@@ -478,9 +369,12 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                 </div>
               </div>
 
-              {/* ================= RIGHT SECTION ================= */}
-              <div className="w-full md:w-1/2 bg-slate-50/50 relative overflow-hidden flex items-center justify-center min-h-[300px]">
-
+              {/* RIGHT SECTION — Orbit animation.
+                  At md (tablet) the orbit container (w-[300px]) with cards using
+                  translate-x overflows the panel. Fix: scale the whole orbit widget
+                  down at md (70%) and restore at lg (100%). The wrapper uses
+                  overflow-hidden to act as a hard boundary. */}
+              <div className="hidden md:flex w-full md:w-1/2 bg-slate-50/50 relative overflow-hidden items-center justify-center min-h-[300px]">
                 {/* Radar Background */}
                 <div className="absolute inset-0 flex items-center justify-center opacity-70">
                   <div className="w-80 h-80 border border-emerald-500/20 rounded-full animate-spin-slow border-t-emerald-500/60" />
@@ -493,14 +387,14 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                   <Briefcase className="w-8 h-8 text-blue-600" />
                 </div>
 
-                {/* ================= ORBIT CONTAINER ================= */}
+                {/* Orbit Container — scaled 70% on md, 100% on lg+ */}
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                  className="absolute w-[90%] h-[90%] md:w-[320px] md:h-[320px] rounded-full z-20 pointer-events-none"
+                  className="absolute w-[300px] h-[300px] rounded-full z-20 pointer-events-none
+                             md:scale-[0.68] lg:scale-100"
                 >
-
-                  {/* 1️⃣ ATS Score (TOP) */}
+                  {/* ATS Score (TOP) */}
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
@@ -510,14 +404,12 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                       <FileText size={16} />
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-400 font-bold">
-                        ATS Score
-                      </span>
+                      <span className="block text-[10px] uppercase text-slate-400 font-bold">ATS Score</span>
                       <span className="text-sm font-bold text-slate-900">92/100</span>
                     </div>
                   </motion.div>
 
-                  {/* 2️⃣ Est Salary (TOP RIGHT) */}
+                  {/* Est Salary (TOP RIGHT) */}
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
@@ -527,14 +419,12 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                       <Calculator size={16} />
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-400 font-bold">
-                        Est. Salary
-                      </span>
+                      <span className="block text-[10px] uppercase text-slate-400 font-bold">Est. Salary</span>
                       <span className="text-sm font-bold text-slate-900">$145k</span>
                     </div>
                   </motion.div>
 
-                  {/* 3️⃣ Mock Interview (BOTTOM RIGHT) */}
+                  {/* Mock Interview (BOTTOM RIGHT) */}
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
@@ -544,9 +434,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                       <Video size={16} />
                     </div>
                     <div>
-                      <span className="block text-xs font-bold text-slate-900">
-                        Mock Interview
-                      </span>
+                      <span className="block text-xs font-bold text-slate-900">Mock Interview</span>
                       <span className="text-[9px] text-emerald-600 flex items-center gap-1">
                         <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                         Live Rec
@@ -554,7 +442,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                     </div>
                   </motion.div>
 
-                  {/* 4️⃣ Tax Saved (BOTTOM LEFT) */}
+                  {/* Tax Saved (BOTTOM LEFT) */}
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
@@ -564,14 +452,12 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                       <Percent size={16} />
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-400 font-bold">
-                        Tax Saved
-                      </span>
+                      <span className="block text-[10px] uppercase text-slate-400 font-bold">Tax Saved</span>
                       <span className="text-sm font-bold text-slate-900">$4,200</span>
                     </div>
                   </motion.div>
 
-                  {/* 5️⃣ Resume AI (TOP LEFT) */}
+                  {/* Resume AI (TOP LEFT) */}
                   <motion.div
                     animate={{ rotate: -360 }}
                     transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
@@ -581,35 +467,33 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
                       <FilePlus size={16} />
                     </div>
                     <div>
-                      <span className="block text-[10px] uppercase text-slate-400 font-bold">
-                        Resume AI
-                      </span>
+                      <span className="block text-[10px] uppercase text-slate-400 font-bold">Resume AI</span>
                       <span className="text-sm font-bold text-slate-900">Formatted</span>
                     </div>
                   </motion.div>
-
                 </motion.div>
               </div>
             </div>
-
-
           </div>
         </div>
-      </Section >
+      </Section>
 
-      {/* SECTION 4: Social Proof / Logos */}
-      < Section className="py-24 border-y border-slate-200 bg-[#FAFAFA]" >
-        <div className="max-w-[1800px] mx-auto text-center">
-          <p className="text-slate-400 uppercase tracking-[0.3em] text-xs font-bold mb-12">Trusted by the industry's best</p>
-          <div className="flex flex-wrap justify-center gap-16 md:gap-32 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
+      {/* ============================================================
+          SECTION 4: Social Proof / Logos — Responsive Strategy:
+          - Brand names wrap naturally on small screens.
+          - Gap reduced on mobile (gap-8), full (gap-32) on md+.
+          - Text sizes scale: text-xl on mobile → text-5xl on md+.
+          ============================================================ */}
+      <Section className="py-16 sm:py-24 border-y border-slate-200 bg-[#FAFAFA]">
+        <div className="max-w-[1800px] mx-auto text-center px-4 sm:px-6">
+          <p className="text-slate-400 uppercase tracking-[0.3em] text-xs font-bold mb-8 sm:mb-12">Trusted by the industry's best</p>
+          <div className="flex flex-wrap justify-center gap-8 sm:gap-16 md:gap-32 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
             {['Deloitte', 'PwC', 'KPMG', 'EY', 'GrantThornton', 'BDO'].map(brand => (
-              <span key={brand} className="text-3xl md:text-5xl font-serif font-bold text-slate-800 cursor-pointer hover:text-[#3b82f6] transition-colors">{brand}</span>
+              <span key={brand} className="text-xl sm:text-3xl md:text-5xl font-serif font-bold text-slate-800 cursor-pointer hover:text-[#3b82f6] transition-colors">{brand}</span>
             ))}
           </div>
         </div>
-      </Section >
-
-
+      </Section>
 
       {/* Scroll to Top Button */}
       <motion.button
@@ -620,7 +504,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
           pointerEvents: showScrollTop ? 'auto' : 'none'
         }}
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="fixed bottom-8 right-8 z-[100] w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center border border-slate-100 group"
+        className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[100] w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center border border-slate-100 group"
       >
         <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 36 36">
           <path
@@ -645,7 +529,7 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
         <ArrowUp className="w-5 h-5 text-slate-700 group-hover:text-blue-600 transition-colors" />
       </motion.button>
 
-    </div >
+    </div>
   );
 };
 
