@@ -42,6 +42,8 @@ interface ProspireUpLandingProps {
   onSignIn?: () => void;
 }
 
+const navItems = ['Home', 'About Us', 'Features', 'Journal', 'Tools', 'Contact Us'];
+
 const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -76,18 +78,19 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
 
       {/* Navigation: Minimal & Floating */}
       <motion.nav
-        className={`fixed top-0 left-0 right-0 z-50 px-6 md:px-12 transition-all duration-300 ${hasScrolled ? 'py-4' : 'py-6'}`}
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       >
-        <div className="flex items-center justify-between max-w-[1800px] mx-auto">
+        <div className={`w-full transition-all duration-300 ${hasScrolled ? 'px-3 md:px-5 py-2 bg-white/72 border-b border-slate-200/70 shadow-[0_10px_24px_-20px_rgba(15,23,42,0.35)] backdrop-blur-xl lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none' : 'px-3 md:px-5 py-2 bg-transparent border-transparent shadow-none backdrop-blur-none'}`}>
+          <div className="flex items-center justify-between">
 
-          {/* Logo */}
-          <div className="flex gap-3">
-            <img
-              src={logo}
-              alt="ProspireUp"
-              className="h-20 w-auto object-contain"
-            />
-          </div>
+            {/* Logo */}
+            <div className="flex gap-3">
+              <img
+                src={logo}
+                alt="ProspireUp"
+                className="h-16 md:h-20 w-auto object-contain"
+              />
+            </div>
           {/* <div className={`flex gap-3 transition-all duration-300 items-center rounded-xl border ${hasScrolled ? 'h-12 bg-white/80 backdrop-blur-md shadow-md border-slate-100 px-4' : 'h-auto border-transparent px-0'}`}>
               <img
                 src={logo}
@@ -96,28 +99,58 @@ const ProspireUpLanding = ({ onSignIn }: ProspireUpLandingProps) => {
               />
             </div> */}
 
-          {/* Desktop Menu */}
-          {/* Desktop Menu */}
-          <div className={`hidden md:flex items-center gap-8 transition-all duration-300 border rounded-full ${hasScrolled ? 'bg-white/80 backdrop-blur-md shadow-md border-slate-100 px-8 py-3' : 'bg-transparent border-transparent px-0 py-0'}`}>
-            {['Home', 'About Us', 'Features', 'Journal', 'Tools', 'Contact Us'].map((item) => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="text-sm font-medium hover:text-[#3b82f6] transition-colors uppercase tracking-widest text-slate-600">
-                {item}
-              </a>
-            ))}
+            {/* Desktop Menu */}
+            <div className={`hidden lg:flex items-center gap-7 transition-all duration-300 rounded-full ${hasScrolled ? 'px-6 py-2 border border-slate-200/80 bg-white shadow-[0_10px_22px_-18px_rgba(15,23,42,0.35)]' : 'px-6 py-2 border border-transparent bg-transparent shadow-none'}`}>
+              {navItems.map((item) => (
+                <a key={item} href={`#${item.toLowerCase()}`} className="text-sm font-medium hover:text-[#3b82f6] transition-colors uppercase tracking-widest text-slate-700">
+                  {item}
+                </a>
+              ))}
+            </div>
+
+            {/* Mobile Menu & Actions */}
+            <div className="flex items-center gap-4">
+              <button
+                onClick={onSignIn}
+                className={`hidden lg:block px-5 py-1.5 rounded-full border hover:bg-black hover:text-white transition-all duration-300 text-sm font-medium uppercase tracking-wider text-slate-900 ${hasScrolled ? 'border-slate-200/80 bg-white' : 'border-slate-300/70 bg-transparent'}`}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                className={`lg:hidden h-10 w-10 rounded-full border flex items-center justify-center text-slate-800 transition-all duration-300 ${hasScrolled ? 'border-slate-200/80 bg-white/65 backdrop-blur-md' : 'border-slate-300/80 bg-transparent backdrop-blur-none'}`}
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              >
+                {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile Menu & Actions */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={onSignIn}
-              className={`hidden md:block px-6 py-2 rounded-full border border-slate-200 hover:bg-black hover:text-white transition-all duration-300 text-sm font-medium uppercase tracking-wider text-slate-900 ${hasScrolled ? 'bg-white/80 backdrop-blur-md shadow-md' : 'bg-transparent'}`}
-            >
-              Sign In
-            </button>
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden">
-              {isMenuOpen ? <X /> : <Menu />}
-            </button>
-          </div>
+          {isMenuOpen && (
+            <div className="mt-3 lg:hidden rounded-3xl border border-white/80 bg-white/75 backdrop-blur-xl shadow-[0_16px_38px_-30px_rgba(15,23,42,0.38)] px-5 py-4">
+              <div className="flex flex-col gap-4">
+                {navItems.map((item) => (
+                  <a
+                    key={item}
+                    href={`#${item.toLowerCase()}`}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="text-sm font-medium uppercase tracking-widest text-slate-700 hover:text-[#3b82f6] transition-colors"
+                  >
+                    {item}
+                  </a>
+                ))}
+                <button
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onSignIn?.();
+                  }}
+                  className="mt-2 w-full px-6 py-3 rounded-full border border-slate-200 bg-white text-slate-900 hover:bg-black hover:text-white transition-all duration-300 text-sm font-medium uppercase tracking-wider"
+                >
+                  Sign In
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </motion.nav>
 
