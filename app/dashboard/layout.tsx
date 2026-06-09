@@ -24,6 +24,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const isOverview = pathname === '/dashboard' || pathname === '/dashboard/';
     // Check if we are in the freelance section (freelance has its own right sidebar)
     const isFreelanceSection = pathname.startsWith('/dashboard/freelance');
+    // Check if we are in the job section (job has its own right sidebar)
+    const isJobSection = pathname.startsWith('/dashboard/job');
 
     // Close sidebars on route change
     useEffect(() => {

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { FREELANCE_NAV_ITEMS } from "@/constants/freelance.constants";
+import { JOB_NAV_ITEMS } from "@/constants/job.constants";
 import Image from "next/image";
 // Optimized Icons for tighter display
 const Icons = {
@@ -208,6 +209,9 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const [isFreelanceExpanded, setIsFreelanceExpanded] = useState(
     pathname.startsWith("/dashboard/freelance"),
   );
+  const [isJobExpanded, setIsJobExpanded] = useState(
+    pathname.startsWith("/dashboard/job"),
+  );
 
   const isActive = (path: string) => {
     if (
@@ -224,11 +228,16 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   };
 
   const isFreelanceSection = pathname.startsWith("/dashboard/freelance");
+  const isJobSection = pathname.startsWith("/dashboard/job");
 
   const handleNavigation = (path: string) => {
     // Collapse freelance menu when navigating away from freelance section
     if (!path.startsWith("/dashboard/freelance")) {
       setIsFreelanceExpanded(false);
+    }
+    // Collapse job menu when navigating away from job section
+    if (!path.startsWith("/dashboard/job")) {
+      setIsJobExpanded(false);
     }
     router.push(path);
     if (onClose) onClose();
@@ -240,6 +249,15 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
       handleNavigation("/dashboard/freelance");
     } else {
       setIsFreelanceExpanded(false);
+    }
+  };
+
+  const handleJobClick = () => {
+    if (!isJobExpanded) {
+      setIsJobExpanded(true);
+      handleNavigation("/dashboard/job");
+    } else {
+      setIsJobExpanded(false);
     }
   };
 
@@ -264,10 +282,35 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
           <MenuItem
             icon={Icons.Overview}
             label="Overview"
-            active={isActive("/dashboard") && !isFreelanceSection}
+            active={isActive("/dashboard") && !isFreelanceSection && !isJobSection}
             onClick={() => handleNavigation("/dashboard")}
           />
-          <MenuItem icon={Icons.Job} label="Job" hasSubmenu />
+          <MenuItem
+            icon={Icons.Job}
+            label="Job"
+            hasSubmenu
+            active={isJobSection}
+            isExpanded={isJobExpanded}
+            onClick={handleJobClick}
+          />
+
+          {/* Job Sub-items — animated expand */}
+          <div
+            className={`overflow-hidden transition-all duration-200 ease-in-out ${
+              isJobExpanded ? "max-h-50 opacity-100" : "max-h-0 opacity-0"
+            }`}
+          >
+            <div className="py-1">
+              {JOB_NAV_ITEMS.map((item) => (
+                <SubMenuItem
+                  key={item.key}
+                  label={item.label}
+                  active={isExactActive(item.path)}
+                  onClick={() => handleNavigation(item.path)}
+                />
+              ))}
+            </div>
+          </div>
 
           {/* Freelance with expandable sub-menu */}
           <MenuItem
