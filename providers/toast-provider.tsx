@@ -47,12 +47,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {children}
             {/* Toast Container - rendered at provider level */}
             {toasts.length > 0 && (
-                <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none">
+                <div className="fixed bottom-4 right-4 z-[var(--z-toast)] flex flex-col gap-2">
                     {toasts.map((toast) => (
                         <div
                             key={toast.id}
                             role="alert"
-                            className={`pointer-events-auto px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium animate-slide-in
+                            className={`px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium animate-slide-in
                 ${toast.type === "success" ? "bg-green-500" : ""}
                 ${toast.type === "error" ? "bg-red-500" : ""}
                 ${toast.type === "warning" ? "bg-yellow-500 text-gray-900" : ""}
