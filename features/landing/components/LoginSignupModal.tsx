@@ -27,7 +27,7 @@ const LoginSignupModal = ({
     frnCin: '',
   });
 
-  const [otp, setOtp] = useState(['', '', '', '']);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
 
   // We are only keeping Recruiter per requirement to "keep API call only where used and remove unnecessary things"
   const roles = [
@@ -117,7 +117,7 @@ const LoginSignupModal = ({
     newOtp[index] = value;
     setOtp(newOtp);
 
-    if (value && index < 3) {
+    if (value && index < otp.length - 1) {
       const nextInput = document.getElementById(`otp-${index + 1}`);
       nextInput?.focus();
     }
@@ -136,8 +136,27 @@ const LoginSignupModal = ({
         entityType: 'COMPANY',
         frnCin: '',
       });
-      setOtp(['', '', '', '']);
+      setOtp(['', '', '', '', '', '']);
     }, 300);
+  };
+
+  const handleVerifyOtp = async () => {
+    const otpCode = otp.join('');
+    if (otpCode.length !== 6) {
+      addToast('Please enter the complete 6-digit code', 'warning');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await AuthService.verifyOtp({ email: formData.email, otp: otpCode });
+      addToast('Signup complete!', 'success');
+      router.push('/dashboard');
+    } catch (err: any) {
+      addToast(err.message || 'OTP verification failed', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -390,14 +409,12 @@ const LoginSignupModal = ({
               </div>
 
               <button
-                onClick={() => {
-                   // OTP VERIFICATION API GOES HERE
-                   addToast('Signup complete!', 'success');
-                   router.push('/dashboard');
-                }}
-                className="w-full bg-[#3b82f6] hover:bg-slate-800 hover:text-white text-white font-bold uppercase tracking-widest py-4 rounded-lg transition-colors text-xs"
+                onClick={handleVerifyOtp}
+                disabled={loading}
+                className="w-full flex justify-center items-center gap-2 bg-[#3b82f6] hover:bg-slate-800 disabled:opacity-70 text-white font-bold uppercase tracking-widest py-4 rounded-lg transition-colors text-xs"
               >
-                Verify & Launch
+                {loading && <Loader2 className="animate-spin" size={16} />}
+                {loading ? 'Verifying...' : 'Verify & Launch'}
               </button>
 
               <div className="text-center space-y-4">
