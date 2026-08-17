@@ -1,8 +1,8 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002/api/v1';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev-api.prospireup.com';
 
 export class AuthService {
   static async signupRecruiter(data: any): Promise<any> {
-    const response = await fetch(`${API_URL}/auth/signup/recruiter`, {
+    const response = await fetch(`${API_URL}/api/v1/auth/signup/recruiter`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -19,7 +19,7 @@ export class AuthService {
   }
 
   static async verifyOtp(data: { email: string; otp: string }): Promise<any> {
-    const response = await fetch(`${API_URL}/auth/verify-otp`, {
+    const response = await fetch(`${API_URL}/api/v1/auth/verify-otp`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
