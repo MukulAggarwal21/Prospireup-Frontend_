@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, Bell } from 'lucide-react';
-import { useProfile } from '@/hooks';
-import type { CompanyProfile } from '@/services/profile.service';
+import useProfile from '../hooks/useProfile';
+import type { CompanyProfile } from '../api/profile.api';
 import ProfileHeader from './ProfileHeader';
 import ProfileTabs from './ProfileTabs';
 import OverviewSection from './OverviewSection';

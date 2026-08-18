@@ -45,7 +45,7 @@ const HeroSection = () => {
         }
         setStatus('loading'); setMessage('');
         try {
-            const { handleWaitlistSignup } = await import('@/services/email.service');
+            const { handleWaitlistSignup } = await import('@/features/blog/api/email.api');
             const result = await handleWaitlistSignup(email);
             if (result.success) {
                 setStatus('success'); setMessage(result.message || 'Welcome to the list.'); setEmail('');

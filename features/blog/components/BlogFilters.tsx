@@ -8,7 +8,7 @@
 import React, { memo, useCallback, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Search, SlidersHorizontal } from 'lucide-react';
-import type { BlogCategory } from '@/types/blog';
+import type { BlogCategory } from '@/features/blog/types/blog.types';
 
 // ─── Categories Config ────────────────────────────────────────
 

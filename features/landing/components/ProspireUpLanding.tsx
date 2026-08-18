@@ -18,7 +18,7 @@ import {
   FilePlus,
   ArrowUp,
 } from 'lucide-react';
-import LoginSignupModal from './LoginSignupModal';
+import LoginSignupModal from '@/features/auth/components/LoginSignupModal';
 
 // In Next.js, static assets in public/ are referenced by their URL path
 const logo = '/assets/logowithoutback.png';

@@ -1,10 +1,10 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Menu, Bell, Layout } from 'lucide-react';
-import { fetchBlogs } from '@/services/blog.service';
+import { fetchBlogs } from '@/features/blog/api/blog.api';
 import { BlogGrid, BlogGridSkeleton } from '@/features/blog/components/BlogGrid';
 import { BlogFilters } from '@/features/blog/components/BlogFilters';
-import type { BlogCategory } from '@/types/blog';
+import type { BlogCategory } from '@/features/blog/types/blog.types';
 
 // ─── Metadata ────────────────────────────────────────────────
 

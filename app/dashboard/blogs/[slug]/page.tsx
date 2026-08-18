@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { Menu, Bell, Layout } from 'lucide-react';
-import { fetchBlogBySlug, fetchRelatedBlogs, fetchAllSlugs } from '@/services/blog.service';
+import { fetchBlogBySlug, fetchRelatedBlogs, fetchAllSlugs } from '@/features/blog/api/blog.api';
 import { ScrollToTop } from '@/features/blog/components/ScrollToTop';
 import { BlogCard } from '@/features/blog/components/BlogCard';
-import type { Blog } from '@/types/blog';
+import type { Blog } from '@/features/blog/types/blog.types';
 
 // ─── Static Generation ───────────────────────────────────────
 

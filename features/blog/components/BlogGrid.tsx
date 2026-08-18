@@ -1,6 +1,6 @@
 import React from 'react';
 import { BlogCard, BlogCardSkeleton } from './BlogCard';
-import type { Blog } from '@/types/blog';
+import type { Blog } from '@/features/blog/types/blog.types';
 
 // ─── Blog Grid (Server Component) ────────────────────────────
 

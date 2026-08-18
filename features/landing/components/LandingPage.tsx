@@ -10,7 +10,7 @@ import ExpertCTASection from './ExpertCTASection';
 import BlogSection from './BlogSection';
 import Footer from './Footer';
 
-import  LoginSignupModal  from './LoginSignupModal';
+import  LoginSignupModal  from '@/features/auth/components/LoginSignupModal';
 
 const LandingPage = () => {
     const [isLoginOpen, setIsLoginOpen] = React.useState(false);

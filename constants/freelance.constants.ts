@@ -25,10 +25,9 @@ export const API_CONFIG = Object.freeze({
 
 /** Navigation items for freelance sub-menu */
 export const FREELANCE_NAV_ITEMS = [
-    { key: 'post-work', label: 'Post a Work', path: '/dashboard/freelance/post-work' },
-    { key: 'live-active', label: 'Live Active Work', path: '/dashboard/freelance/live-active' },
-    { key: 'ongoing', label: 'On going Work', path: '/dashboard/freelance/ongoing' },
-    { key: 'completed', label: 'Completed Work', path: '/dashboard/freelance/completed' },
+    { key: 'live-active', label: 'Live Active Work', path: '/dashboard/freelancing/live-active' },
+    { key: 'ongoing', label: 'On going Work', path: '/dashboard/freelancing/ongoing' },
+    { key: 'completed', label: 'Completed Work', path: '/dashboard/freelancing/completed' },
 ];
 
 /** Stat card labels */

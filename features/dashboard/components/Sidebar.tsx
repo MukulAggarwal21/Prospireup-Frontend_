@@ -207,10 +207,10 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const router = useRouter();
   const pathname = usePathname();
   const [isFreelanceExpanded, setIsFreelanceExpanded] = useState(
-    pathname.startsWith("/dashboard/freelance"),
+    pathname.startsWith("/dashboard/freelancing"),
   );
   const [isJobExpanded, setIsJobExpanded] = useState(
-    pathname.startsWith("/dashboard/job"),
+    pathname.startsWith("/dashboard/jobs"),
   );
 
   const isActive = (path: string) => {
@@ -227,16 +227,16 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
     return pathname === path || pathname === path + "/";
   };
 
-  const isFreelanceSection = pathname.startsWith("/dashboard/freelance");
-  const isJobSection = pathname.startsWith("/dashboard/job");
+  const isFreelanceSection = pathname.startsWith("/dashboard/freelancing");
+  const isJobSection = pathname.startsWith("/dashboard/jobs");
 
   const handleNavigation = (path: string) => {
     // Collapse freelance menu when navigating away from freelance section
-    if (!path.startsWith("/dashboard/freelance")) {
+    if (!path.startsWith("/dashboard/freelancing")) {
       setIsFreelanceExpanded(false);
     }
-    // Collapse job menu when navigating away from job section
-    if (!path.startsWith("/dashboard/job")) {
+    // Collapse job menu when navigating away from jobs section
+    if (!path.startsWith("/dashboard/jobs")) {
       setIsJobExpanded(false);
     }
     router.push(path);
@@ -246,7 +246,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const handleFreelanceClick = () => {
     if (!isFreelanceExpanded) {
       setIsFreelanceExpanded(true);
-      handleNavigation("/dashboard/freelance");
+      handleNavigation("/dashboard/freelancing");
     } else {
       setIsFreelanceExpanded(false);
     }
@@ -255,7 +255,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const handleJobClick = () => {
     if (!isJobExpanded) {
       setIsJobExpanded(true);
-      handleNavigation("/dashboard/job");
+      handleNavigation("/dashboard/jobs");
     } else {
       setIsJobExpanded(false);
     }

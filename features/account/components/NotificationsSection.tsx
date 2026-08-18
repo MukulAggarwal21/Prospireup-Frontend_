@@ -14,8 +14,8 @@ import ToggleSwitch from './ToggleSwitch';
  *         Newsletter Alerts    |
  */
 
-import { NotificationData } from '@/types/profile';
-import type { NotificationSettings } from '@/services/profile.service';
+import { NotificationData } from '../types/profile.types';
+import type { NotificationSettings } from '../api/profile.api';
 
 interface NotificationsSectionProps {
     notifications: NotificationData | null;

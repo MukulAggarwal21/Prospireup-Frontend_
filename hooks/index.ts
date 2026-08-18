@@ -1,13 +1,11 @@
 /* Centralized export for all custom hooks */
+/* NOTE: Domain hooks are now collocated inside each feature.
+   This barrel re-exports them for backwards compatibility.
+   Prefer importing directly from the feature hook:
+     import { useJobDashboard } from '@/features/jobs/hooks/useJobData'
+*/
 
-// Named export for single hooks
-export { default as useProfile } from './useProfile';
-
-// Re-export all hooks from useFreelanceData
-export * from './useFreelanceData';
-
-// Re-export all hooks from useJobData
-export * from './useJobData';
-
-// Messages hook
-export { useMessages } from './useMessages';
+export { default as useProfile } from '@/features/account/hooks/useProfile';
+export * from '@/features/freelancing/hooks/useFreelanceData';
+export * from '@/features/jobs/hooks/useJobData';
+export { useMessages } from '@/features/messages/hooks/useMessages';

@@ -1,8 +1,8 @@
 import React, { memo } from 'react';
 import ToggleSwitch from './ToggleSwitch';
 import ChangePasswordForm from './ChangePasswordForm';
-import { SecurityData, PasswordState } from '@/types/profile';
-import type { SecuritySettings } from '@/services/profile.service';
+import { SecurityData, PasswordState } from '../types/profile.types';
+import type { SecuritySettings } from '../api/profile.api';
 
 /**
  * SecuritySection — Security toggles grid + password manager form.

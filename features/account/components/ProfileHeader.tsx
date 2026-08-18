@@ -6,7 +6,7 @@ import React, { memo } from 'react';
  * Mobile: Logo + info stack vertically, centered.
  * Desktop: Logo overlaps cover on the left, info beside it.
  */
-import { ProfileData } from '@/types/profile';
+import { ProfileData } from '../types/profile.types';
 
 interface ProfileHeaderProps {
     profile: ProfileData | null;

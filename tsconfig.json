@@ -19,7 +19,14 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*":            ["./*"],
+      "@features/*":    ["./features/*"],
+      "@components/*":  ["./components/*"],
+      "@lib/*":         ["./lib/*"],
+      "@constants/*":   ["./constants/*"],
+      "@providers/*":   ["./providers/*"],
+      "@hooks/*":       ["./hooks/*"],
+      "@types/*":       ["./types/*"]
     }
   },
   "include": [

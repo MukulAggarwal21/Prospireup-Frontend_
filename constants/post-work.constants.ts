@@ -11,7 +11,7 @@ import type {
     SelectOption,
     WorkCategory,
     WorkType,
-} from '@/types/post-work';
+} from '@/features/post-work/types/post-work.types';
 
 /* ────────────────────────────── Field limits ────────────────────────────── */
 

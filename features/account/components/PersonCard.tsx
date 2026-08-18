@@ -3,7 +3,7 @@ import React, { memo } from 'react';
 /**
  * PersonCard — Employee/team member card.
  */
-import { TeamMember } from '@/types/profile';
+import { TeamMember } from '../types/profile.types';
 
 interface PersonCardProps {
     person: TeamMember;

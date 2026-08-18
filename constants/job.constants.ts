@@ -23,9 +23,8 @@ export const JOB_API_CONFIG = Object.freeze({
 
 /** Navigation items for job sub-menu in sidebar */
 export const JOB_NAV_ITEMS = [
-    { key: 'post-job', label: 'Post a Job', path: '/dashboard/job/post-job' },
-    { key: 'active-jobs', label: 'View Active Jobs', path: '/dashboard/job/active-jobs' },
-    { key: 'past-jobs', label: 'Past Jobs', path: '/dashboard/job/past-jobs' },
+    { key: 'active-jobs', label: 'View Active Jobs', path: '/dashboard/jobs/active-jobs' },
+    { key: 'past-jobs', label: 'Past Jobs', path: '/dashboard/jobs/past-jobs' },
 ];
 
 /** Stat card labels */

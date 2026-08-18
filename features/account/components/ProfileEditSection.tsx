@@ -14,7 +14,7 @@ import React, { useState, useCallback, useRef, memo } from 'react';
  * │                                         [ Save ]    │
  * └─────────────────────────────────────────────────────┘
  */
-import { ProfileData } from '@/types/profile';
+import { ProfileData } from '../types/profile.types';
 
 interface ProfileEditSectionProps {
     profile: ProfileData | null;

@@ -2,7 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Clock } from 'lucide-react';
-import type { Blog } from '@/types/blog';
+import type { Blog } from '@/features/blog/types/blog.types';
 
 // ─── Blog Card (Modern Redesign) ─────────────────────────────
 

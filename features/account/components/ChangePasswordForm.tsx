@@ -6,7 +6,7 @@ import React, { useState, useCallback, memo } from 'react';
  * Default state: Shows "Change Password" title + button
  * Expanded state: Shows full form with Old/New/Confirm password fields
  */
-import { PasswordState } from '@/types/profile';
+import { PasswordState } from '../types/profile.types';
 
 interface ChangePasswordFormProps {
     onSubmit: (data: any) => Promise<any>;
