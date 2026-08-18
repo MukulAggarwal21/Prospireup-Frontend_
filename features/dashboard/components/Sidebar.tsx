@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { FREELANCE_NAV_ITEMS } from "@/constants/freelance.constants";
 import { JOB_NAV_ITEMS } from "@/constants/job.constants";
+import { useToast } from "@/providers/toast-provider";
 import Image from "next/image";
 // Optimized Icons for tighter display
 const Icons = {
@@ -150,6 +151,7 @@ interface MenuItemProps {
   hasSubmenu?: boolean;
   isExpanded?: boolean;
   onClick?: () => void;
+  locked?: boolean;
 }
 
 const MenuItem = ({
@@ -159,13 +161,20 @@ const MenuItem = ({
   hasSubmenu,
   isExpanded,
   onClick,
+  locked = false,
 }: MenuItemProps) => (
   <div
     onClick={onClick}
-    className={`flex items-center px-4 py-2 rounded-lg cursor-pointer text-[13px] font-medium transition-colors mb-1 select-none shrink-0
-            ${active ? "bg-zinc-900 text-white shadow-sm" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900"}`}
+    className={`flex items-center px-4 py-2 rounded-lg text-[13px] font-medium transition-colors mb-1 select-none shrink-0
+            ${
+              locked
+                ? 'opacity-40 cursor-not-allowed text-zinc-500'
+                : active
+                  ? 'bg-zinc-900 text-white shadow-sm cursor-pointer'
+                  : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 cursor-pointer'
+            }`}
   >
-    <span className={`mr-3 ${active ? "text-white" : "text-zinc-400"}`}>
+    <span className={`mr-3 ${active && !locked ? "text-white" : "text-zinc-400"}`}>
       <Icon />
     </span>
     <span className="flex-1 truncate">{label}</span>
@@ -203,9 +212,16 @@ const SubMenuItem = ({ label, active, onClick }: SubMenuItemProps) => (
   </div>
 );
 
-const Sidebar = ({ onClose }: { onClose?: () => void }) => {
+interface SidebarProps {
+  onClose?: () => void;
+  /** When true, all nav items are disabled and clicks show a toast instead of navigating */
+  locked?: boolean;
+}
+
+const Sidebar = ({ onClose, locked = false }: SidebarProps) => {
   const router = useRouter();
   const pathname = usePathname();
+  const { addToast } = useToast();
   const [isFreelanceExpanded, setIsFreelanceExpanded] = useState(
     pathname.startsWith("/dashboard/freelancing"),
   );
@@ -231,6 +247,10 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
   const isJobSection = pathname.startsWith("/dashboard/jobs");
 
   const handleNavigation = (path: string) => {
+    if (locked) {
+      addToast('Complete your profile setup to access this section', 'info');
+      return;
+    }
     // Collapse freelance menu when navigating away from freelance section
     if (!path.startsWith("/dashboard/freelancing")) {
       setIsFreelanceExpanded(false);
@@ -283,6 +303,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
             icon={Icons.Overview}
             label="Overview"
             active={isActive("/dashboard") && !isFreelanceSection && !isJobSection}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard")}
           />
           <MenuItem
@@ -291,6 +312,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
             hasSubmenu
             active={isJobSection}
             isExpanded={isJobExpanded}
+            locked={locked}
             onClick={handleJobClick}
           />
 
@@ -319,6 +341,7 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
             hasSubmenu
             active={isFreelanceSection}
             isExpanded={isFreelanceExpanded}
+            locked={locked}
             onClick={handleFreelanceClick}
           />
 
@@ -346,42 +369,49 @@ const Sidebar = ({ onClose }: { onClose?: () => void }) => {
             icon={Icons.Interviews}
             label="Interviews"
             active={isActive("/dashboard/interviews")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/interviews")}
           />
           <MenuItem
             icon={Icons.Bookmarks}
             label="Bookmarks"
             active={isActive("/dashboard/bookmarks")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/bookmarks")}
           />
           <MenuItem
             icon={Icons.Blog}
             label="Blog"
             active={isActive("/dashboard/blogs")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/blogs")}
           />
           <MenuItem
             icon={Icons.Messages}
             label="Messages"
             active={isActive("/dashboard/messages")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/messages")}
           />
           <MenuItem
             icon={Icons.Payment}
             label="Payment History"
             active={isActive("/dashboard/payments")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/payments")}
           />
           <MenuItem
             icon={Icons.Account}
             label="Account"
             active={isActive("/dashboard/account")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/account")}
           />
           <MenuItem
             icon={Icons.Support}
             label="Support"
             active={isActive("/dashboard/support")}
+            locked={locked}
             onClick={() => handleNavigation("/dashboard/support")}
           />
         </div>

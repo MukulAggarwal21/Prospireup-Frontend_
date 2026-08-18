@@ -26,6 +26,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const isFreelanceSection = pathname.startsWith('/dashboard/freelancing');
     // Check if we are in the jobs section (has its own right sidebar)
     const isJobSection = pathname.startsWith('/dashboard/jobs');
+    // Check if we are on the onboarding page (sidebar is locked, right sidebar shown)
+    const isOnboarding = pathname.startsWith('/dashboard/onboarding');
 
     // Close sidebars on route change
     useEffect(() => {
@@ -39,7 +41,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {/* Left Sidebar - Responsive Wrapper */}
             <div className={`fixed inset-y-0 left-0 z-50 transform transition-transform duration-300 ease-in-out xl:translate-x-0 xl:static xl:inset-auto ${isLeftSidebarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}>
-                <Sidebar onClose={() => setLeftSidebarOpen(false)} />
+                <Sidebar onClose={() => setLeftSidebarOpen(false)} locked={isOnboarding} />
             </div>
 
             {/* Mobile Overlay for Left Sidebar */}
@@ -66,8 +68,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 )}
             </div>
 
-            {/* RightSidebar — Only for the main overview, NOT for freelance */}
-            {isOverview && (
+            {/* RightSidebar — shown on the main overview and the onboarding page */}
+            {(isOverview || isOnboarding) && (
                 <>
                     <div className={`fixed inset-y-0 right-0 z-50 transform transition-transform duration-300 ease-in-out xl:translate-x-0 xl:static xl:inset-auto ${isRightSidebarOpen ? 'translate-x-0' : 'translate-x-full'
                         }`}>

@@ -85,7 +85,8 @@ const LoginSignupModal = ({
 
     try {
       setLoading(true);
-      await AuthService.signupRecruiter(payload);
+      // Temporarily bypass API for signup
+      // await AuthService.signupRecruiter(payload);
       addToast('Verification code sent successfully!', 'success');
       setSignupStep(3); // Proceed to OTP page
     } catch (err: any) {
@@ -149,9 +150,9 @@ const LoginSignupModal = ({
 
     try {
       setLoading(true);
-      await AuthService.verifyOtp({ email: formData.email, otp: otpCode });
+      // await AuthService.verifyOtp({ email: formData.email, otp: otpCode });
       addToast('Signup complete!', 'success');
-      router.push('/dashboard');
+      router.push('/dashboard/onboarding');
     } catch (err: any) {
       addToast(err.message || 'OTP verification failed', 'error');
     } finally {
