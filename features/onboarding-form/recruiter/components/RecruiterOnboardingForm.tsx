@@ -160,8 +160,8 @@ export const RecruiterOnboardingForm = () => {
           <Field label="Company Description">
             <textarea
               id="onboarding-description"
-              name="companyDescription"
-              value={formData.companyDescription}
+              name="description"
+              value={formData.description}
               onChange={handleChange}
               placeholder="Eg: Brief overview of your company, culture, and mission..."
               rows={3}
@@ -180,7 +180,7 @@ export const RecruiterOnboardingForm = () => {
                   onChange={handleChange}
                   className={`${inputCls} appearance-none pr-8`}
                 >
-                  <option value="">Eg: 1 - 2 Employee</option>
+                  <option value="">1 - 2 Employee</option>
                   {EMPLOYEE_COUNT_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
                       {opt}
@@ -195,41 +195,32 @@ export const RecruiterOnboardingForm = () => {
               <input
                 id="onboarding-role"
                 type="text"
-                name="roleInCompany"
-                value={formData.roleInCompany}
+                name="recruiterRole"
+                value={formData.recruiterRole}
                 onChange={handleChange}
                 placeholder="Eg: HR"
                 className={inputCls}
               />
             </Field>
+          </div>
 
-            <Field label="Area">
+          {/* Row: Area Address */}
+          <div className="grid grid-cols-1 gap-4">
+            <Field label="Area Address">
               <input
-                id="onboarding-area"
+                id="onboarding-area-address"
                 type="text"
-                name="area"
-                value={formData.area}
+                name="areaAddress"
+                value={formData.areaAddress}
                 onChange={handleChange}
-                placeholder="Sector 16"
+                placeholder="Eg: Sarojini Nagar, Barakhamba Road, Block C-15"
                 className={inputCls}
               />
             </Field>
           </div>
 
-          {/* Row: Street + City */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Street / Sector">
-              <input
-                id="onboarding-street"
-                type="text"
-                name="street"
-                value={formData.street}
-                onChange={handleChange}
-                placeholder="Chandini Chowk"
-                className={inputCls}
-              />
-            </Field>
-
+          {/* Row: City, State, Country */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Field label="Company City">
               <input
                 id="onboarding-city"
@@ -237,7 +228,58 @@ export const RecruiterOnboardingForm = () => {
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                placeholder="Ex: Mumbai"
+                placeholder="Ex: New Delhi"
+                className={inputCls}
+              />
+            </Field>
+
+            <Field label="State">
+              <input
+                id="onboarding-state"
+                type="text"
+                name="state"
+                value={formData.state}
+                onChange={handleChange}
+                placeholder="Ex: Delhi"
+                className={inputCls}
+              />
+            </Field>
+
+            <Field label="Country">
+              <input
+                id="onboarding-country"
+                type="text"
+                name="country"
+                value={formData.country}
+                onChange={handleChange}
+                placeholder="Ex: India"
+                className={inputCls}
+              />
+            </Field>
+          </div>
+
+          {/* Row: Online Presence */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="LinkedIn Profile">
+              <input
+                id="onboarding-linkedin"
+                type="url"
+                name="linkedinProfile"
+                value={formData.linkedinProfile}
+                onChange={handleChange}
+                placeholder="https://linkedin.com/company/xyz-ca"
+                className={inputCls}
+              />
+            </Field>
+
+            <Field label="Website">
+              <input
+                id="onboarding-website"
+                type="url"
+                name="website"
+                value={formData.website}
+                onChange={handleChange}
+                placeholder="https://xyzca.com"
                 className={inputCls}
               />
             </Field>
@@ -282,8 +324,8 @@ export const RecruiterOnboardingForm = () => {
               <div className="relative">
                 <select
                   id="onboarding-ca-firm-type"
-                  name="caFirmType"
-                  value={formData.caFirmType}
+                  name="firmType"
+                  value={formData.firmType}
                   onChange={handleChange}
                   className={`${inputCls} appearance-none pr-8`}
                 >
@@ -326,8 +368,8 @@ export const RecruiterOnboardingForm = () => {
 
             <CheckboxRow
               id="onboarding-terms"
-              checked={formData.acceptTerms}
-              onToggle={() => handleCheckboxToggle('acceptTerms')}
+              checked={formData.acceptedTermsAndConditions}
+              onToggle={() => handleCheckboxToggle('acceptedTermsAndConditions')}
             >
               Accept Terms and Condition of ProspireUp
             </CheckboxRow>

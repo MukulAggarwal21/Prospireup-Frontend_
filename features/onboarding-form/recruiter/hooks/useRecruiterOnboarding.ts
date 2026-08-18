@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -12,17 +12,20 @@ export interface OnboardingFormState {
   logoPreview: string | null;
   companyName: string;
   workEmail: string;
-  companyDescription: string;
+  description: string;
   employeeCount: string;
-  roleInCompany: string;
-  area: string;
-  street: string;
+  recruiterRole: string;
+  areaAddress: string;
   city: string;
+  state: string;
+  country: string;
   entityType: EntityType;
-  caFirmType: string;
+  firmType: string;
   cin: string;
   isAuthorizedRecruiter: boolean;
-  acceptTerms: boolean;
+  acceptedTermsAndConditions: boolean;
+  linkedinProfile: string;
+  website: string;
 }
 
 const initialState: OnboardingFormState = {
@@ -30,17 +33,20 @@ const initialState: OnboardingFormState = {
   logoPreview: null,
   companyName: '',
   workEmail: '',
-  companyDescription: '',
+  description: '',
   employeeCount: '',
-  roleInCompany: '',
-  area: '',
-  street: '',
+  recruiterRole: '',
+  areaAddress: '',
   city: '',
+  state: '',
+  country: '',
   entityType: 'CA_FIRM',
-  caFirmType: '',
+  firmType: '',
   cin: '',
   isAuthorizedRecruiter: false,
-  acceptTerms: false,
+  acceptedTermsAndConditions: false,
+  linkedinProfile: '',
+  website: '',
 };
 
 export function useRecruiterOnboarding() {
@@ -66,7 +72,7 @@ export function useRecruiterOnboarding() {
   };
 
   const handleEntityTypeChange = (type: EntityType) => {
-    setFormData((prev) => ({ ...prev, entityType: type, caFirmType: '', cin: '' }));
+    setFormData((prev) => ({ ...prev, entityType: type, firmType: '', cin: '' }));
   };
 
   const handleCheckboxToggle = (name: keyof OnboardingFormState) => {
@@ -79,18 +85,21 @@ export function useRecruiterOnboarding() {
       const payload: RecruiterProfilePayload = {
         companyName: formData.companyName,
         workEmail: formData.workEmail,
-        companyDescription: formData.companyDescription,
-        employeeCount: formData.employeeCount,
-        roleInCompany: formData.roleInCompany,
-        area: formData.area,
-        street: formData.street,
+        description: formData.description,
+        employeeCount: formData.employeeCount ? Number(formData.employeeCount.replace(/\D/g, '')) || formData.employeeCount : '', 
+        recruiterRole: formData.recruiterRole,
+        areaAddress: formData.areaAddress,
         city: formData.city,
+        state: formData.state,
+        country: formData.country,
         entityType: formData.entityType,
-        caFirmType: formData.caFirmType || undefined,
+        firmType: formData.firmType || undefined,
         cin: formData.cin || undefined,
-        logoFile: formData.logoFile,
+        logo: formData.logoFile,
         isAuthorizedRecruiter: formData.isAuthorizedRecruiter,
-        acceptTerms: formData.acceptTerms,
+        acceptedTermsAndConditions: formData.acceptedTermsAndConditions,
+        linkedinProfile: formData.linkedinProfile || undefined,
+        website: formData.website || undefined,
       };
       // TODO: Replace with actual API when backend is ready
       await OnboardingService.submitRecruiterProfile(payload);

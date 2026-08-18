@@ -1,20 +1,23 @@
-﻿const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev-api.prospireup.com';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://dev-api.prospireup.com';
 
 export interface RecruiterProfilePayload {
   companyName: string;
+  logo?: string | File | null;
   workEmail: string;
-  companyDescription: string;
-  employeeCount: string;
-  roleInCompany: string;
-  area: string;
-  street: string;
+  description: string;
+  employeeCount: number | string;
+  recruiterRole: string;
+  areaAddress: string;
   city: string;
+  state: string;
+  country: string;
   entityType: 'CA_FIRM' | 'COMPANY';
-  caFirmType?: string;
+  firmType?: string;
   cin?: string;
-  logoFile?: File | null;
   isAuthorizedRecruiter: boolean;
-  acceptTerms: boolean;
+  acceptedTermsAndConditions: boolean;
+  linkedinProfile?: string;
+  website?: string;
 }
 
 export class OnboardingService {
