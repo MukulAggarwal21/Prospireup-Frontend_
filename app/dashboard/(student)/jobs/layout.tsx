@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { JobDashboard, JobRightPanel } from '@/features/jobs';
+import { useUI } from '@/providers/ui-provider';
 
 interface JobLayoutProps {
     children: React.ReactNode;
@@ -23,6 +24,7 @@ interface JobLayoutProps {
 export default function JobLayout({ children }: JobLayoutProps) {
     const pathname = usePathname();
     const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+    const { setLeftSidebarOpen } = useUI();
 
     // Determine if we're on the job root (dashboard overview)
     const isJobRoot =
@@ -40,6 +42,7 @@ export default function JobLayout({ children }: JobLayoutProps) {
             <div className="flex-1 min-w-0 flex flex-col h-full relative">
                 {isJobRoot ? (
                     <JobDashboard
+                        onToggleLeftSidebar={() => setLeftSidebarOpen(true)}
                         onToggleRightSidebar={() => setIsRightSidebarOpen(true)}
                     />
                 ) : (

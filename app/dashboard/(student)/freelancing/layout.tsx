@@ -3,6 +3,7 @@
 import React, { useState, useEffect, memo } from 'react';
 import { usePathname } from 'next/navigation';
 import { FreelanceDashboard, FreelanceRightPanel } from '@/features/freelancing';
+import { useUI } from '@/providers/ui-provider';
 
 interface FreelanceLayoutProps {
     children: React.ReactNode;
@@ -23,6 +24,7 @@ interface FreelanceLayoutProps {
 export default function FreelanceLayout({ children }: FreelanceLayoutProps) {
     const pathname = usePathname();
     const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
+    const { isLeftSidebarOpen, setLeftSidebarOpen } = useUI();
 
     // Determine if we're on the freelance root (dashboard overview)
     const isFreelanceRoot =
@@ -40,6 +42,7 @@ export default function FreelanceLayout({ children }: FreelanceLayoutProps) {
             <div className="flex-1 min-w-0 flex flex-col h-full relative">
                 {isFreelanceRoot ? (
                     <FreelanceDashboard
+                        onToggleLeftSidebar={() => setLeftSidebarOpen(true)}
                         onToggleRightSidebar={() => setIsRightSidebarOpen(true)}
                     />
                 ) : (

@@ -13,7 +13,7 @@ interface JobStatsCardProps {
 }
 
 const JobStatsCard = memo(({ icon: Icon, title, value }: JobStatsCardProps) => (
-    <div className="bg-white border border-zinc-100 rounded-md p-3.5 flex flex-col justify-between hover:shadow-md hover:border-zinc-200 transition-all cursor-pointer group shadow-sm h-[110px]">
+    <div className="bg-white border border-zinc-100 rounded-md p-3.5 flex flex-col justify-between hover:shadow-md hover:border-zinc-200 transition-all cursor-pointer group shadow-sm min-h-[90px]">
         <div className="flex justify-between items-start w-full">
             <div className="w-8 h-8 bg-zinc-50 rounded-lg flex items-center justify-center border border-zinc-100 group-hover:bg-indigo-50 group-hover:border-indigo-100 transition-colors shrink-0">
                 <Icon />
