@@ -3,11 +3,16 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Menu, Bell, Layout } from 'lucide-react';
-import { fetchBlogBySlug, fetchRelatedBlogs, fetchAllSlugs } from '@/features/blog/api/blog.api';
-import { ScrollToTop } from '@/features/blog/components/ScrollToTop';
-import { BlogCard } from '@/features/blog/components/BlogCard';
-import type { Blog } from '@/features/blog/types/blog.types';
+import { Menu, Bell, Layout, Eye } from 'lucide-react';
+import {
+    fetchPostBySlug,
+    fetchRelatedPosts,
+    fetchAllSlugs,
+} from '@/features/blog/api/blog.api';
+import { ScrollToTop }        from '@/features/blog/components/ScrollToTop';
+import { BlogCard }            from '@/features/blog/components/BlogCard';
+import { BlogBlockRenderer }   from '@/features/blog/components/BlogBlockRenderer';
+import { BlogViewTracker }     from '@/features/blog/components/BlogViewTracker';
 
 // ─── Static Generation ───────────────────────────────────────
 
@@ -18,24 +23,32 @@ export async function generateStaticParams() {
 
 export const revalidate = 3600;
 
-// ─── Dynamic Metadata ────────────────────────────────────────
+// ─── Page Props ───────────────────────────────────────────────
 
 interface PageProps {
     params: Promise<{ slug: string }>;
 }
 
+// ─── Dynamic Metadata ────────────────────────────────────────
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
-    const res = await fetchBlogBySlug(slug);
+    const res = await fetchPostBySlug(slug);
     if (!res.success) return { title: 'Blog | ProspireUp' };
+
     const blog = res.data;
+    const title       = blog.metaTitle       ?? blog.title;
+    const description = blog.metaDescription ?? blog.subtitle;
+
     return {
-        title: `${blog.title} | ProspireUp Blog`,
-        description: blog.excerpt,
+        title:       `${title} | ProspireUp`,
+        description,
         openGraph: {
-            title: blog.title,
-            description: blog.excerpt,
-            images: [{ url: blog.featuredImage, width: 800, height: 480 }],
+            title,
+            description,
+            ...(blog.coverImageUrl && {
+                images: [{ url: blog.coverImageUrl }],
+            }),
         },
     };
 }
@@ -45,18 +58,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BlogDetailPage({ params }: PageProps) {
     const { slug } = await params;
 
-    const blogRes = await fetchBlogBySlug(slug);
+    const blogRes = await fetchPostBySlug(slug);
     if (!blogRes.success) notFound();
     const blog = blogRes.data;
 
-    const relatedRes = await fetchRelatedBlogs(slug, blog.category, 3);
-    const related = relatedRes.success ? relatedRes.data : [];
+    const relatedRes = await fetchRelatedPosts(blog.categoryId, slug, 3);
+    const related    = relatedRes.success ? relatedRes.data : [];
 
-    // Format date exactly as design: "Monday  May 20"
-    const dateStr = new Date(blog.publishedAt).toLocaleDateString('en-US', {
+    const authorName = `${blog.author.firstName} ${blog.author.lastName}`.trim();
+    const dateStr    = new Date(blog.publishedAt).toLocaleDateString('en-US', {
         weekday: 'long',
-        month: 'long',
-        day: 'numeric',
+        month:   'long',
+        day:     'numeric',
     });
 
     return (
@@ -68,77 +81,135 @@ export default async function BlogDetailPage({ params }: PageProps) {
             {/* ── Scrollable area ── */}
             <div id="blog-detail-scroll" className="flex-1 overflow-y-auto no-scrollbar scroll-smooth">
 
-                {/* Background Decor */}
+                {/* Background decor */}
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-50/40 rounded-full blur-[120px] pointer-events-none" />
                 <div className="absolute top-1/2 left-0 -translate-x-1/2 w-[300px] h-[600px] bg-blue-50/20 rounded-full blur-[100px] pointer-events-none" />
 
                 <article className="relative max-w-5xl mx-auto px-6 md:px-12 pt-10 pb-20">
 
-                    {/* ── Hero Image Section ── */}
-                    <div className="relative w-full rounded-[32px] overflow-hidden bg-zinc-100 mb-10 shadow-2xl shadow-zinc-200/50"
+                    {/* ── Hero Image ── */}
+                    <div
+                        className="relative w-full rounded-[32px] overflow-hidden bg-gradient-to-br from-indigo-50 to-blue-50 mb-10 shadow-2xl shadow-zinc-200/50"
                         style={{ aspectRatio: '21/8' }}
                     >
-                        <Image
-                            src={blog.featuredImage}
-                            alt={blog.title}
-                            fill
-                            sizes="(max-width: 1280px) 100vw, 1200px"
-                            className="object-cover"
-                            priority
-                        />
-                        {/* Dramatic Overlay */}
+                        {blog.coverImageUrl ? (
+                            <Image
+                                src={blog.coverImageUrl}
+                                alt={blog.title}
+                                fill
+                                sizes="(max-width: 1280px) 100vw, 1200px"
+                                className="object-cover"
+                                priority
+                            />
+                        ) : (
+                            /* Placeholder when no cover image */
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <svg
+                                    className="w-16 h-16 text-indigo-200"
+                                    fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" strokeWidth={1}
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round"
+                                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                                    />
+                                </svg>
+                            </div>
+                        )}
+
+                        {/* Overlay */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
 
-                        {/* Category Badge */}
-                        <div className="absolute top-6 left-6">
-                            <span
-                                style={{ fontFamily: 'var(--font-outfit), sans-serif' }}
-                                className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-full text-[12px] font-bold text-zinc-900 uppercase tracking-widest shadow-lg"
-                            >
-                                {blog.category.replace('-', ' ')}
-                            </span>
-                        </div>
+                        {/* Category badge */}
+                        {blog.category && (
+                            <div className="absolute top-6 left-6">
+                                <span
+                                    style={{ fontFamily: 'var(--font-outfit), sans-serif' }}
+                                    className="px-4 py-1.5 bg-white/90 backdrop-blur-md rounded-full text-[12px] font-bold text-zinc-900 uppercase tracking-widest shadow-lg"
+                                >
+                                    {blog.category.name}
+                                </span>
+                            </div>
+                        )}
                     </div>
 
-                    {/* ── Header Content ── */}
+                    {/* ── Header ── */}
                     <div className="flex flex-col mb-12">
-                        {/* Author/Date Row */}
-                        <div className="flex items-center gap-4 mb-6" style={{ fontFamily: 'var(--font-inter), sans-serif' }}>
+                        {/* Author / Date / Read time / Views */}
+                        <div
+                            className="flex items-center gap-4 mb-6 flex-wrap"
+                            style={{ fontFamily: 'var(--font-inter), sans-serif' }}
+                        >
                             <div className="flex items-center gap-2">
                                 <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-[12px] font-bold">
-                                    {blog.author.name.charAt(0)}
+                                    {authorName.charAt(0).toUpperCase()}
                                 </div>
-                                <span className="text-[14px] font-bold text-zinc-900">{blog.author.name}</span>
+                                <span className="text-[14px] font-bold text-zinc-900">{authorName}</span>
                             </div>
                             <div className="w-1 h-1 rounded-full bg-zinc-300" />
                             <span className="text-[14px] font-medium text-zinc-400">{dateStr}</span>
                             <div className="w-1 h-1 rounded-full bg-zinc-300" />
-                            <span className="text-[14px] font-medium text-zinc-400">5 min read</span>
+                            <span className="text-[14px] font-medium text-zinc-400">
+                                {blog.readTimeMinutes} min read
+                            </span>
+                            <div className="w-1 h-1 rounded-full bg-zinc-300" />
+                            <span className="text-[14px] font-medium text-zinc-500 flex items-center gap-1.5 bg-zinc-100/80 px-2.5 py-1 rounded-full">
+                                <Eye size={14} className="text-zinc-500" />
+                                <span>{(blog.viewCount ?? 0).toLocaleString()} {blog.viewCount === 1 ? 'view' : 'views'}</span>
+                            </span>
                         </div>
 
-                        {/* Main Title */}
+                        {/* Title */}
                         <h1
                             style={{ fontFamily: 'var(--font-outfit), sans-serif' }}
                             className="text-[40px] md:text-[54px] font-extrabold text-zinc-900 leading-[1.1] tracking-tight"
                         >
                             {blog.title}
                         </h1>
+
+                        {/* Subtitle */}
+                        {blog.subtitle && (
+                            <p
+                                style={{ fontFamily: 'var(--font-inter), sans-serif' }}
+                                className="mt-4 text-[18px] text-zinc-500 leading-relaxed"
+                            >
+                                {blog.subtitle}
+                            </p>
+                        )}
                     </div>
 
-                    {/* ── Article Body ── */}
-                    <div
-                        style={{ fontFamily: 'var(--font-inter), sans-serif' }}
-                        className="prose-blog max-w-none text-zinc-600 mb-20"
-                        dangerouslySetInnerHTML={{ __html: blog.content }}
-                    />
+                    {/* ── Article Body (blocks) ── */}
+                    <div className="mb-20">
+                        <BlogBlockRenderer blocks={blog.blocks} />
+                    </div>
+
+                    {/* ── Tags ── */}
+                    {blog.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-16">
+                            {blog.tags.map((tag) => (
+                                <span
+                                    key={tag.id}
+                                    style={{ fontFamily: 'var(--font-inter), sans-serif' }}
+                                    className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[12px] font-semibold border border-indigo-100"
+                                >
+                                    #{tag.name}
+                                </span>
+                            ))}
+                        </div>
+                    )}
 
                     {/* ── Related Articles ── */}
                     <div className="border-t border-zinc-100 pt-16">
                         <div className="flex items-center justify-between mb-10">
-                            <h2 className="text-[24px] font-bold text-zinc-900" style={{ fontFamily: 'var(--font-outfit), sans-serif' }}>
+                            <h2
+                                style={{ fontFamily: 'var(--font-outfit), sans-serif' }}
+                                className="text-[24px] font-bold text-zinc-900"
+                            >
                                 Keep Reading
                             </h2>
-                            <Link href="/dashboard/blogs" className="text-[14px] font-bold text-indigo-600 hover:text-indigo-700 transition-colors">
+                            <Link
+                                href="/dashboard/blogs"
+                                className="text-[14px] font-bold text-indigo-600 hover:text-indigo-700 transition-colors"
+                            >
                                 View all insights
                             </Link>
                         </div>
@@ -153,14 +224,14 @@ export default async function BlogDetailPage({ params }: PageProps) {
                     </div>
                 </article>
 
-                {/* ── Minimalist Footer ── */}
+                {/* ── Footer ── */}
                 <footer className="border-t border-zinc-100 bg-zinc-50/50">
                     <div className="max-w-5xl mx-auto px-6 md:px-12 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
                         <p
                             style={{ fontFamily: 'var(--font-inter), sans-serif' }}
                             className="text-[13px] font-medium text-zinc-400"
                         >
-                            © 2025 ProspireUp. Intelligence for the Future.
+                            © {new Date().getFullYear()} ProspireUp. Intelligence for the Future.
                         </p>
                         <div className="flex items-center gap-4">
                             <SocialIcon href="#" label="Instagram">
@@ -176,18 +247,16 @@ export default async function BlogDetailPage({ params }: PageProps) {
                     </div>
                 </footer>
 
-                {/* Extra bottom breathing room */}
                 <div className="h-6" />
             </div>
 
-            {/* Floating scroll-to-top */}
+            <BlogViewTracker slug={blog.slug} />
             <ScrollToTop />
         </div>
     );
 }
 
-
-// ─── Social Icon Button ───────────────────────────────────────
+// ─── SocialIcon ──────────────────────────────────────────────
 
 function SocialIcon({
     href,
@@ -220,7 +289,6 @@ function TopBar({ blogTitle }: { blogTitle: string }) {
                 <div className="xl:cursor-default cursor-pointer xl:pointer-events-none text-zinc-400">
                     <Menu size={18} />
                 </div>
-                {/* Book icon */}
                 <svg className="w-4 h-4 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>

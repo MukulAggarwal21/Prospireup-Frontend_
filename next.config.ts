@@ -1,21 +1,21 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        // Realistic portrait photos — Indian & American faces
-        protocol: 'https',
-        hostname: 'randomuser.me',
-        pathname: '/api/portraits/**',
-      },
-      {
-        // Blog featured images via Lorem Picsum
-        protocol: 'https',
-        hostname: 'picsum.photos',
-      },
-    ],
-  },
+    images: {
+        remotePatterns: [
+            // Cloudinary — admin blog cover images & in-block images
+            {
+                protocol: 'https',
+                hostname: 'res.cloudinary.com',
+            },
+            // randomuser.me — avatar portraits
+            {
+                protocol: 'https',
+                hostname: 'randomuser.me',
+                pathname: '/api/portraits/**',
+            },
+        ],
+    },
 };
 
 export default nextConfig;

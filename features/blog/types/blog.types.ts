@@ -1,33 +1,116 @@
-// ─── Blog Types ───────────────────────────────────────────────
+// ─── Block Types ─────────────────────────────────────────────
 
-export type BlogCategory =
-    | 'all'
-    | 'economy'
-    | 'equities'
-    | 'digital-assets'
-    | 'property'
-    | 'raw-materials'
-    | 'fixed-income'
-    | 'fx';
-
-export interface BlogAuthor {
-    name: string;
-    avatarUrl?: string;
+export enum BlockType {
+    HEADING     = 'HEADING',
+    TEXT        = 'TEXT',
+    IMAGE       = 'IMAGE',
+    VIDEO       = 'VIDEO',
+    LIST        = 'LIST',
+    BULLETPOINT = 'BULLETPOINT',
+    QUOTE       = 'QUOTE',
+    EMBED       = 'EMBED',
+    DIVIDER     = 'DIVIDER',
+    CHECKLIST   = 'CHECKLIST',
 }
 
-export interface Blog {
+export interface Block {
     id: string;
+    type: BlockType;
+    order: number;
+    data: Record<string, unknown>;
+}
+
+// ─── People ──────────────────────────────────────────────────
+
+/** Denormalised author stored on each post (for list cards) */
+export interface AuthorSnapshot {
+    adminId: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+}
+
+/** Full author object returned on post detail */
+export interface Author {
+    id: string;
+    firstName: string;
+    lastName: string;
+    avatarUrl: string | null;
+}
+
+// ─── Category & Tag ──────────────────────────────────────────
+
+export interface Category {
+    id: string;
+    name: string;
     slug: string;
+    sortOrder?: number;
+    isActive?: boolean;
+}
+
+export interface Tag {
+    id: string;
+    name: string;
+    slug: string;
+}
+
+// ─── Blog Post (list item) ────────────────────────────────────
+
+/** Shape returned by GET /blog/posts (list) */
+export interface BlogPost {
+    id: string;
     title: string;
-    excerpt: string;
-    content: string;           // HTML or markdown string
-    featuredImage: string;
-    category: BlogCategory;
-    author: BlogAuthor;
-    publishedAt: string;       // ISO date string
-    timeAgo: string;           // e.g. "2 Hours Ago"
-    readingTime: number;       // minutes
-    tags: string[];
+    subtitle: string;
+    metaTitle: string | null;
+    metaDescription: string | null;
+    slug: string;
+    coverImageUrl: string | null;
+    readTimeMinutes: number;
+    viewCount: number;
+    isFeatured: boolean;
+    authorSnapshot: AuthorSnapshot;
+    publishedAt: string;
+    category: Category | null;
+    tags: Tag[];
+}
+
+// ─── Blog Post Detail (single) ────────────────────────────────
+
+/** Shape returned by GET /blog/posts/:slug */
+export interface BlogPostDetail {
+    id: string;
+    title: string;
+    subtitle: string;
+    slug: string;
+    metaTitle: string | null;
+    metaDescription: string | null;
+    coverImageUrl: string | null;
+    blocks: Block[];
+    authorSnapshot: AuthorSnapshot;
+    author: Author;
+    readTimeMinutes: number;
+    viewCount: number;
+    isFeatured: boolean;
+    categoryId: string | null;
+    publishedAt: string;
+    createdAt: string;
+    category: Category | null;
+    tags: Tag[];
+}
+
+// ─── Pagination ───────────────────────────────────────────────
+
+export interface Pagination {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+}
+
+/** Shape of GET /blog/posts data field */
+export interface PostsResponse {
+    posts: BlogPost[];
+    pagination: Pagination;
 }
 
 // ─── API Response Wrappers ───────────────────────────────────
@@ -44,9 +127,14 @@ export interface ApiError {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
+// ─── Query Params ────────────────────────────────────────────
+
 export interface BlogListParams {
-    category?: BlogCategory;
-    search?: string;
     page?: number;
     limit?: number;
+    categoryId?: string;
+    tagId?: string;
+    featured?: boolean;
+    search?: string;
+    sort?: 'latest' | 'views';
 }
