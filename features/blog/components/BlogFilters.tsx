@@ -33,16 +33,16 @@ export const BlogFilters = memo(function BlogFilters({
     currentSearch,
     categories,
 }: BlogFiltersProps) {
-    const router   = useRouter();
+    const router = useRouter();
     const pathname = usePathname();
-    const params   = useSearchParams();
+    const params = useSearchParams();
     const [isPending, startTransition] = useTransition();
 
     // ── Search ──────────────────────────────────────────────────
 
     const [searchValue, setSearchValue] = useState(currentSearch);
-    const inputRef    = useRef<HTMLInputElement>(null);
-    const refocusRef  = useRef(false);   // persists between renders without re-render cost
+    const inputRef = useRef<HTMLInputElement>(null);
+    const refocusRef = useRef(false);   // persists between renders without re-render cost
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     /**
@@ -75,7 +75,7 @@ export const BlogFilters = memo(function BlogFilters({
             debounceRef.current = setTimeout(() => {
                 const sp = new URLSearchParams(params.toString());
                 if (val.trim()) sp.set('search', val.trim());
-                else            sp.delete('search');
+                else sp.delete('search');
                 sp.delete('page');
                 startTransition(() => {
                     router.push(`${pathname}?${sp.toString()}`, { scroll: false });
@@ -96,7 +96,7 @@ export const BlogFilters = memo(function BlogFilters({
         (slug: string | null) => {
             const sp = new URLSearchParams(params.toString());
             if (slug && slug !== 'all') sp.set('category', slug);
-            else                         sp.delete('category');
+            else sp.delete('category');
             sp.delete('page');
             startTransition(() => {
                 router.push(`${pathname}?${sp.toString()}`, { scroll: false });
@@ -116,9 +116,9 @@ export const BlogFilters = memo(function BlogFilters({
 
     // ── View All / overflow detection ───────────────────────────
 
-    const tabsRef     = useRef<HTMLDivElement>(null);
+    const tabsRef = useRef<HTMLDivElement>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
-    const [hasOverflow, setHasOverflow]   = useState(false);
+    const [hasOverflow, setHasOverflow] = useState(false);
     const [dropdownOpen, setDropdownOpen] = useState(false);
 
     // Observe the tab strip width; show "View All" only when content overflows
@@ -294,9 +294,8 @@ function CategoryTab({
         <button
             onClick={onClick}
             style={{ fontFamily: 'var(--font-inter), sans-serif' }}
-            className={`relative py-3.5 text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ${
-                isActive ? 'text-indigo-600' : 'text-zinc-400 hover:text-zinc-600'
-            }`}
+            className={`relative py-3.5 text-[14px] font-semibold whitespace-nowrap shrink-0 transition-colors duration-200 ${isActive ? 'text-indigo-600' : 'text-zinc-400 hover:text-zinc-600'
+                }`}
         >
             {label}
             {isActive && (
@@ -317,11 +316,10 @@ function CategoryPill({
         <button
             onClick={onClick}
             style={{ fontFamily: 'var(--font-inter), sans-serif' }}
-            className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all ${
-                isActive
+            className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all ${isActive
                     ? 'bg-indigo-600 text-white'
                     : 'bg-zinc-100 text-zinc-600 hover:bg-indigo-50 hover:text-indigo-600'
-            }`}
+                }`}
         >
             {label}
         </button>

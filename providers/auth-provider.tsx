@@ -1,129 +1,112 @@
-"use client";
+'use client';
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+/**
+ * @file auth-provider.tsx
+ * @description Global auth context. Persists the session (tokens + user) in
+ * localStorage so it survives page refreshes. All auth state is managed here.
+ *
+ * Exposes:
+ *   user            — the current AuthUser or null
+ *   isAuthenticated — derived from user presence
+ *   isLoading       — true during the initial session hydration
+ *   setAuthSession  — called after successful login / OTP verify
+ *   logout          — clears session from memory and localStorage
+ */
 
-// Inline types (previously from @/types/auth.types)
-export interface User {
-    _id: string;
-    email: string;
-    fullName: string;
-    role: "recruiter" | "student";
-    avatar?: string;
-    isVerified: boolean;
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { AuthSession, AuthUser } from '@/features/auth/types/auth.types';
+
+// ─── Storage Keys ──────────────────────────────────────────────────────────────
+
+const STORAGE_KEY_SESSION = 'prospireup_session';
+
+// ─── Context Types ─────────────────────────────────────────────────────────────
+
+interface AuthContextState {
+  user: AuthUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
 }
 
-interface AuthState {
-    user: User | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-    error: string | null;
+interface AuthContextActions {
+  setAuthSession: (
+    user: AuthUser,
+    accessToken: string,
+    refreshToken: string,
+  ) => void;
+  logout: () => void;
 }
 
-interface AuthContextType extends AuthState {
-    login: (email: string, password: string) => Promise<void>;
-    signup: (data: SignupData) => Promise<void>;
-    logout: () => void;
-    verifyOtp: (otp: string) => Promise<void>;
-    resetPassword: (email: string) => Promise<void>;
-    updateUser: (user: Partial<User>) => void;
-}
+type AuthContextType = AuthContextState & AuthContextActions;
 
-interface SignupData {
-    email: string;
-    password: string;
-    role: "recruiter" | "student";
-    fullName: string;
-}
+// ─── Context ───────────────────────────────────────────────────────────────────
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// ─── Provider ─────────────────────────────────────────────────────────────────
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [state, setState] = useState<AuthState>({
-        user: null,
-        isAuthenticated: false,
-        isLoading: true,
-        error: null,
-    });
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        // TODO: Check for existing session / refresh token
-        checkAuth();
-    }, []);
-
-    const checkAuth = async () => {
-        try {
-            // TODO: Implement session check via API
-            setState((prev) => ({ ...prev, isLoading: false }));
-        } catch {
-            setState((prev) => ({ ...prev, isLoading: false, isAuthenticated: false }));
+  /** Hydrate session from localStorage on first mount. */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+      if (raw) {
+        const session: AuthSession = JSON.parse(raw);
+        if (session?.user) {
+          setUser(session.user);
         }
-    };
+      }
+    } catch {
+      // Corrupted storage — ignore and start fresh
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-    const login = async (email: string, password: string) => {
-        setState((prev) => ({ ...prev, isLoading: true, error: null }));
-        try {
-            // TODO: Implement login API call
-            console.log("Login:", email, password);
-            setState((prev) => ({ ...prev, isLoading: false }));
-        } catch (error) {
-            setState((prev) => ({
-                ...prev,
-                isLoading: false,
-                error: error instanceof Error ? error.message : "Login failed",
-            }));
-        }
-    };
+  /**
+   * Persist auth session after successful login or OTP verification.
+   * Stores accessToken + refreshToken so they can be used by API calls.
+   */
+  const setAuthSession = useCallback(
+    (authUser: AuthUser, accessToken: string, refreshToken: string) => {
+      const session: AuthSession = { user: authUser, accessToken, refreshToken };
+      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(session));
+      setUser(authUser);
+    },
+    [],
+  );
 
-    const signup = async (data: SignupData) => {
-        setState((prev) => ({ ...prev, isLoading: true, error: null }));
-        try {
-            // TODO: Implement signup API call
-            console.log("Signup:", data);
-            setState((prev) => ({ ...prev, isLoading: false }));
-        } catch (error) {
-            setState((prev) => ({
-                ...prev,
-                isLoading: false,
-                error: error instanceof Error ? error.message : "Signup failed",
-            }));
-        }
-    };
+  /** Clear all session data from memory and storage. */
+  const logout = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEY_SESSION);
+    setUser(null);
+  }, []);
 
-    const logout = () => {
-        // TODO: Clear tokens, call logout API
-        setState({ user: null, isAuthenticated: false, isLoading: false, error: null });
-    };
-
-    const verifyOtp = async (otp: string) => {
-        // TODO: Implement OTP verification
-        console.log("Verify OTP:", otp);
-    };
-
-    const resetPassword = async (email: string) => {
-        // TODO: Implement password reset
-        console.log("Reset password:", email);
-    };
-
-    const updateUser = (userData: Partial<User>) => {
-        setState((prev) => ({
-            ...prev,
-            user: prev.user ? { ...prev.user, ...userData } : null,
-        }));
-    };
-
-    return (
-        <AuthContext.Provider
-            value={{ ...state, login, signup, logout, verifyOtp, resetPassword, updateUser }}
-        >
-            {children}
-        </AuthContext.Provider>
-    );
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: user !== null,
+        isLoading,
+        setAuthSession,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
-export function useAuth() {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error("useAuth must be used within an AuthProvider");
-    }
-    return context;
+// ─── Consumer Hook ─────────────────────────────────────────────────────────────
+
+export function useAuth(): AuthContextType {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 }
