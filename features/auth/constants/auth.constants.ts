@@ -33,6 +33,7 @@ export const COURSE_TYPE_OPTIONS: SelectOption<CourseType>[] = [
   { value: 'CA',  label: 'CA (Chartered Accountant)' },
   { value: 'CS',  label: 'CS (Company Secretary)' },
   { value: 'CMA', label: 'CMA (Cost & Mgmt Accountant)' },
+  { value: 'CFA', label: 'CFA (Chartered Financial Analyst)' },
 ];
 
 // ─── API Endpoint Mapping ───────────────────────────────────────────────────────

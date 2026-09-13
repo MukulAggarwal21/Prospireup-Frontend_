@@ -10,6 +10,7 @@ export const PROFESSIONAL_COURSES = [
     { value: "CA", label: "Chartered Accountant (CA)" },
     { value: "CS", label: "Company Secretary (CS)" },
     { value: "CMA", label: "Cost & Management Accountant (CMA)" },
+    { value: "CFA", label: "Chartered Financial Analyst (CFA)" },
 ] as const;
 
 // Student classifications

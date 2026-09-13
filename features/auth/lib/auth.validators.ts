@@ -5,15 +5,16 @@
  * Rules enforced here (frontend responsibility):
  *   firstName / lastName : required, 2–50 chars, no digits
  *   email               : required, valid email format
- *   password            : required, min 8 chars, ≥1 letter, ≥1 digit, ≥1 special char
+ *   password            : required, min 8 chars, ≥1 uppercase, ≥1 lowercase, ≥1 number
  *   role / courseType   : required selection
  *   otp                 : exactly 6 numeric digits
- *
- * NOT validated here (backend responsibility):
- *   frn, cin, srn, mrn  : only checked for non-empty presence
+ *   frn                 : exactly 7 alphanumeric chars (ICAI)
+ *   cin                 : exactly 21 alphanumeric chars (MCA)
+ *   srn                 : CA=3L+7D | CS=9D/2D/4D | CMA=11D | CFA=9D
+ *   mrn                 : CA=6D | CS=[AF]+4–5D | CMA=4–5D | CFA=9D
  */
 
-import type { AuthFormData, FieldErrors, UserRole } from '@/features/auth/types/auth.types';
+import type { AuthFormData, CourseType, FieldErrors, UserRole } from '@/features/auth/types/auth.types';
 import { ROLES_WITH_ROLE_FIELDS_STEP } from '@/features/auth/constants/auth.constants';
 
 // ─── Individual Field Validators ──────────────────────────────────────────────
@@ -48,11 +49,17 @@ export function validateEmail(value: string): string | null {
 
 export function validatePassword(value: string): string | null {
   if (!value) return 'Password is required.';
-  if (value.length < 8) return 'Password must be at least 8 characters.';
-  if (!/[a-zA-Z]/.test(value)) return 'Password must contain at least 1 letter.';
-  if (!/\d/.test(value)) return 'Password must contain at least 1 number.';
-  if (!/[^a-zA-Z0-9]/.test(value)) return 'Password must contain at least 1 special character.';
-  return null;
+
+  const failing: string[] = [];
+  if (value.length < 8) failing.push('at least 8 characters');
+  if (!/[A-Z]/.test(value)) failing.push('at least 1 uppercase letter');
+  if (!/[a-z]/.test(value)) failing.push('at least 1 lowercase letter');
+  if (!/\d/.test(value)) failing.push('at least 1 number');
+
+  if (failing.length === 0) return null;
+
+  // Produce a readable combined message for all failing rules.
+  return `Password must contain: ${failing.join(', ')}.`;
 }
 
 export function validateRole(value: string): string | null {
@@ -65,9 +72,112 @@ export function validateCourseType(value: string): string | null {
   return null;
 }
 
-/** Validates presence only — format is backend's responsibility. */
-export function validateRequiredIdentifier(value: string, fieldLabel: string): string | null {
-  if (!value.trim()) return `${fieldLabel} is required.`;
+// ─── Field-Specific Identifier Validators ────────────────────────────────────
+// Two-tier messages:
+//   Empty value  → "X is required."         (plain, no "Invalid" prefix)
+//   Wrong format → "Invalid X — <hint>"     (format guidance inline)
+
+/** FRN — Firm Registration Number (ICAI). Exactly 7 alphanumeric characters. */
+export function validateFrn(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'FRN is required.';
+  if (!/^[A-Z0-9]{7}$/i.test(trimmed))
+    return 'Invalid FRN — must be exactly 7 alphanumeric characters.';
+  return null;
+}
+
+/** CIN — Corporate Identification Number (MCA). Exactly 21 alphanumeric characters. */
+export function validateCin(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'CIN is required.';
+  if (!/^[A-Z0-9]{21}$/i.test(trimmed))
+    return 'Invalid CIN — must be exactly 21 alphanumeric characters.';
+  return null;
+}
+
+/**
+ * SRN — Student Registration Number.
+ * Format is strictly course-type dependent (source: ProspireUp format reference):
+ *
+ *   CA  — 3 alpha (region code) + 7 digits   = 10 chars   e.g. CRO0692741
+ *   CS  — 9 digits / 2 digits / 4 digits     = 17 chars   e.g. 240907690/01/2021
+ *   CMA — 11 pure digits                     = 11 chars   e.g. 2201078687
+ *   CFA — 9 pure digits (Candidate ID)       = 9 chars    e.g. 201337455
+ *
+ * If courseType is not yet selected, only presence is checked.
+ */
+export function validateSrn(value: string, courseType: CourseType | ''): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'SRN is required.';
+
+  // Cannot validate format until a course type is selected.
+  if (!courseType) return null;
+
+  switch (courseType) {
+    case 'CA':
+      // 3 uppercase letters (region code) + 7 digits = 10 chars  e.g. CRO0692741
+      if (!/^[A-Z]{3}\d{7}$/i.test(trimmed))
+        return 'Invalid CA SRN - must be exactly 10-digit alphanumeric character.';
+      break;
+    case 'CS':
+      // 9 digits / 2 digits / 4 digits = 17 chars  e.g. 240907690/01/2021
+      if (!/^\d{9}\/\d{2}\/\d{4}$/.test(trimmed))
+        return 'Invalid CS SRN - must be exactly 17-digit numeric character with 2 slashes.';
+      break;
+    case 'CMA':
+      // 11 pure digits  e.g. 2201078687
+      if (!/^\d{11}$/.test(trimmed))
+        return 'Invalid CMA SRN - must be exactly 11-digit numeric character.';
+      break;
+    case 'CFA':
+      // 9 pure digits (Candidate ID)  e.g. 201337455
+      if (!/^\d{9}$/.test(trimmed))
+        return 'Invalid CFA Candidate ID (SRN) - must be exactly 9-digit numeric character.';
+      break;
+  }
+  return null;
+}
+
+/**
+ * MRN — Membership Registration Number (for Qualified members).
+ * Format is strictly course-type dependent (source: ProspireUp format reference):
+ *
+ *   CA  — 6 pure digits                          e.g. 123456
+ *   CS  — A or F prefix + 4–5 digits = 5–6 chars e.g. A4017, F14098
+ *   CMA — 4–5 pure digits                        e.g. 4017, 14017
+ *   CFA — 9 pure digits (Global Member ID)       e.g. 201337455
+ *
+ * If courseType is not yet selected, only presence is checked.
+ */
+export function validateMrn(value: string, courseType: CourseType | ''): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return 'MRN is required.';
+
+  // Cannot validate format until a course type is selected.
+  if (!courseType) return null;
+
+  switch (courseType) {
+    case 'CA':
+      // Exactly 6 digits  e.g. 123456
+      if (!/^\d{6}$/.test(trimmed))
+        return 'Invalid CA MRN - must be a 6-digit numeric number.';
+      break;
+    case 'CS':
+      // A or F prefix + 4–5 digits = 5–6 chars  e.g. A4017, A14017, F14098
+      if (!/^[AF]\d{4,5}$/i.test(trimmed))
+        return 'Invalid CS MRN - must be exactly 5-6 digit alphanumeric Character ';
+      break;
+    case 'CMA':
+      // 4–5 pure digits  e.g. 4017, 14017
+      if (!/^\d{4,5}$/.test(trimmed))
+        return 'Invalid CMA MRN - must be exactly 4-5 digit numeric Number';
+      break;
+    case 'CFA':
+      // 9 pure digits (Global Member ID)  e.g. 201337455
+      if (!/^\d{9}$/.test(trimmed))
+        return 'Invalid CFA Global (MRN) - must be exactly 9-digit numeric number.';
+      break;
+  }
   return null;
 }
 
@@ -110,10 +220,10 @@ export function validateRecruiterFields(data: AuthFormData): FieldErrors {
   const errors: FieldErrors = {};
 
   if (data.entityType === 'CA_FIRM') {
-    const err = validateRequiredIdentifier(data.frn, 'FRN');
+    const err = validateFrn(data.frn);
     if (err) errors.frn = err;
   } else {
-    const err = validateRequiredIdentifier(data.cin, 'CIN');
+    const err = validateCin(data.cin);
     if (err) errors.cin = err;
   }
 
@@ -127,7 +237,8 @@ export function validateStudentOrSemiQualifiedFields(data: AuthFormData): FieldE
   const courseError = validateCourseType(data.courseType);
   if (courseError) errors.courseType = courseError;
 
-  const srnError = validateRequiredIdentifier(data.srn, 'SRN');
+  // Pass courseType so the SRN validator applies the correct per-course regex.
+  const srnError = validateSrn(data.srn, data.courseType);
   if (srnError) errors.srn = srnError;
 
   return errors;
@@ -140,7 +251,8 @@ export function validateQualifiedFields(data: AuthFormData): FieldErrors {
   const courseError = validateCourseType(data.courseType);
   if (courseError) errors.courseType = courseError;
 
-  const mrnError = validateRequiredIdentifier(data.mrn, 'MRN');
+  // Pass courseType so the MRN validator applies the correct per-course regex.
+  const mrnError = validateMrn(data.mrn, data.courseType);
   if (mrnError) errors.mrn = mrnError;
 
   return errors;
@@ -156,11 +268,11 @@ export function getRoleFieldsValidator(
   if (!ROLES_WITH_ROLE_FIELDS_STEP.has(role)) return null;
 
   switch (role) {
-    case 'RECRUITER':      return validateRecruiterFields;
-    case 'STUDENT':        return validateStudentOrSemiQualifiedFields;
+    case 'RECRUITER': return validateRecruiterFields;
+    case 'STUDENT': return validateStudentOrSemiQualifiedFields;
     case 'SEMI_QUALIFIED': return validateStudentOrSemiQualifiedFields;
-    case 'QUALIFIED':      return validateQualifiedFields;
-    default:               return null;
+    case 'QUALIFIED': return validateQualifiedFields;
+    default: return null;
   }
 }
 

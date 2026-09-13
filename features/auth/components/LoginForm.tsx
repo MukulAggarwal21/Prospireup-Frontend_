@@ -98,9 +98,9 @@ export function LoginForm({
                   <p className="font-semibold mb-1">Password must contain:</p>
                   <ul className="space-y-0.5 list-disc list-inside text-slate-300">
                     <li>At least 8 characters</li>
-                    <li>At least 1 letter</li>
+                    <li>At least 1 uppercase letter</li>
+                    <li>At least 1 lowercase letter</li>
                     <li>At least 1 number</li>
-                    <li>At least 1 special character</li>
                   </ul>
                   <div className="absolute -bottom-1.5 left-2 w-3 h-3 bg-slate-900 rotate-45" />
                 </div>

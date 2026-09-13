@@ -19,7 +19,7 @@ export type UserRole =
 export type EntityType = 'COMPANY' | 'CA_FIRM';
 
 /** Course type applicable to student / semi-qualified / qualified. */
-export type CourseType = 'CA' | 'CS' | 'CMA';
+export type CourseType = 'CA' | 'CS' | 'CMA' | 'CFA';
 
 // ─── Modal Flow State ──────────────────────────────────────────────────────────
 

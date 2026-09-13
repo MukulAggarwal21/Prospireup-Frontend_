@@ -4,13 +4,30 @@
  * @file StepCommonFields.tsx
  * @description Step 1 of the signup flow — common fields shared by all roles.
  * Fully responsive. Displays inline field errors below each input.
- * Enter key triggers the Continue action.
+ * Password field shows a live 4-rule checklist; Enter key advances the step.
  */
 
-import React, { useState } from 'react';
-import { ChevronDown, Eye, EyeOff, Info } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Check, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { ROLE_OPTIONS } from '@/features/auth/constants/auth.constants';
 import type { AuthFormData, FieldErrors } from '@/features/auth/types/auth.types';
+
+// ─── Password Rule Definitions ────────────────────────────────────────────────
+
+interface PasswordRule {
+  /** Short label shown in the checklist. */
+  label: string;
+  test: (value: string) => boolean;
+}
+
+const PASSWORD_RULES: PasswordRule[] = [
+  { label: 'At least 8 characters',       test: (v) => v.length >= 8 },
+  { label: 'At least 1 uppercase letter', test: (v) => /[A-Z]/.test(v) },
+  { label: 'At least 1 lowercase letter', test: (v) => /[a-z]/.test(v) },
+  { label: 'At least 1 number',           test: (v) => /\d/.test(v) },
+];
+
+// ─── Props ────────────────────────────────────────────────────────────────────
 
 interface StepCommonFieldsProps {
   formData: AuthFormData;
@@ -20,6 +37,8 @@ interface StepCommonFieldsProps {
   onSwitchToLogin: () => void;
 }
 
+// ─── Component ────────────────────────────────────────────────────────────────
+
 export function StepCommonFields({
   formData,
   fieldErrors,
@@ -28,13 +47,23 @@ export function StepCommonFields({
   onSwitchToLogin,
 }: StepCommonFieldsProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const [showPasswordInfo, setShowPasswordInfo] = useState(false);
 
+  // ── Shared style tokens ──────────────────────────────────────────────────────
   const inputBase =
     'w-full px-4 py-3 bg-slate-50 border rounded-lg focus:outline-none transition-colors text-slate-900 placeholder-slate-400 text-sm';
   const inputNormal = `${inputBase} border-slate-200 focus:border-blue-500`;
-  const inputError = `${inputBase} border-red-400 focus:border-red-500 bg-red-50`;
-  const labelBase = 'block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5';
+  const inputErrorCls = `${inputBase} border-red-400 focus:border-red-500 bg-red-50`;
+  const labelBase =
+    'block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5';
+
+  // ── Password rule pass/fail map ──────────────────────────────────────────────
+  const ruleResults = useMemo(
+    () => PASSWORD_RULES.map((rule) => rule.test(formData.password)),
+    [formData.password],
+  );
+
+  const allRulesPassed = ruleResults.every(Boolean);
+  const passwordHasInput = formData.password.length > 0;
 
   /** Allow pressing Enter anywhere in the form to advance to the next step. */
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -45,9 +74,8 @@ export function StepCommonFields({
   };
 
   return (
-    // onKeyDown on the wrapper catches Enter from any field inside
     <div onKeyDown={handleKeyDown}>
-      {/* Header */}
+      {/* ── Header ────────────────────────────────────────────────────────── */}
       <div className="text-center mb-6 mt-1">
         <h2 className="text-2xl sm:text-3xl font-serif text-slate-900 mb-1.5">
           Join the Elite
@@ -58,7 +86,7 @@ export function StepCommonFields({
       </div>
 
       <div className="space-y-4">
-        {/* First & Last Name */}
+        {/* ── First & Last Name ──────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="signup-firstName" className={labelBase}>
@@ -72,7 +100,7 @@ export function StepCommonFields({
               value={formData.firstName}
               onChange={onChange}
               placeholder="John"
-              className={fieldErrors.firstName ? inputError : inputNormal}
+              className={fieldErrors.firstName ? inputErrorCls : inputNormal}
             />
             {fieldErrors.firstName && (
               <p className="mt-1 text-xs text-red-500">{fieldErrors.firstName}</p>
@@ -90,7 +118,7 @@ export function StepCommonFields({
               value={formData.lastName}
               onChange={onChange}
               placeholder="Doe"
-              className={fieldErrors.lastName ? inputError : inputNormal}
+              className={fieldErrors.lastName ? inputErrorCls : inputNormal}
             />
             {fieldErrors.lastName && (
               <p className="mt-1 text-xs text-red-500">{fieldErrors.lastName}</p>
@@ -98,7 +126,7 @@ export function StepCommonFields({
           </div>
         </div>
 
-        {/* Email */}
+        {/* ── Email ─────────────────────────────────────────────────────── */}
         <div>
           <label htmlFor="signup-email" className={labelBase}>
             Email Address
@@ -111,50 +139,23 @@ export function StepCommonFields({
             value={formData.email}
             onChange={onChange}
             placeholder="john@example.com"
-            className={fieldErrors.email ? inputError : inputNormal}
+            className={fieldErrors.email ? inputErrorCls : inputNormal}
           />
           {fieldErrors.email && (
             <p className="mt-1 text-xs text-red-500">{fieldErrors.email}</p>
           )}
         </div>
 
-        {/* Password */}
+        {/* ── Password ──────────────────────────────────────────────────── */}
         <div>
-          {/* Label row with info icon */}
-          <div className="flex items-center gap-1.5 mb-1.5">
-            <label
-              htmlFor="signup-password"
-              className="text-xs font-semibold text-slate-500 uppercase tracking-widest leading-none"
-            >
-              Password
-            </label>
-            {/* Info icon — click to toggle requirement tooltip */}
-            <div className="relative inline-flex items-center">
-              <button
-                type="button"
-                aria-label="Password requirements"
-                onClick={() => setShowPasswordInfo((v) => !v)}
-                onBlur={() => setShowPasswordInfo(false)}
-                className="inline-flex items-center justify-center text-slate-400 hover:text-blue-500 transition-colors focus:outline-none leading-none"
-              >
-                <Info size={12} className="shrink-0" />
-              </button>
-              {showPasswordInfo && (
-                <div className="absolute left-0 bottom-full mb-2 z-20 w-60 bg-slate-900 text-white text-xs rounded-lg px-3 py-2.5 shadow-xl leading-relaxed">
-                  <p className="font-semibold mb-1">Password must contain:</p>
-                  <ul className="space-y-0.5 list-disc list-inside text-slate-300">
-                    <li>At least 8 characters</li>
-                    <li>At least 1 letter</li>
-                    <li>At least 1 number</li>
-                    <li>At least 1 special character</li>
-                  </ul>
-                  {/* Caret */}
-                  <div className="absolute -bottom-1.5 left-2 w-3 h-3 bg-slate-900 rotate-45" />
-                </div>
-              )}
-            </div>
-          </div>
+          <label
+            htmlFor="signup-password"
+            className="block text-xs font-semibold text-slate-500 uppercase tracking-widest mb-1.5"
+          >
+            Password
+          </label>
 
+          {/* Input with show/hide toggle */}
           <div className="relative">
             <input
               id="signup-password"
@@ -164,7 +165,9 @@ export function StepCommonFields({
               value={formData.password}
               onChange={onChange}
               placeholder="••••••••"
-              className={`${fieldErrors.password ? inputError : inputNormal} pr-11`}
+              className={`${
+                fieldErrors.password ? inputErrorCls : inputNormal
+              } pr-11`}
             />
             <button
               type="button"
@@ -175,12 +178,52 @@ export function StepCommonFields({
               {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           </div>
-          {fieldErrors.password && (
+
+          {/*
+            Live password rule checklist.
+            – Shown as soon as the user starts typing (passwordHasInput).
+            – Rules that pass get a green checkmark; pending rules show an indicator.
+            – When all rules pass, the list disappears.
+          */}
+          {passwordHasInput && !allRulesPassed && (
+            <ul className="mt-2 space-y-1">
+              {PASSWORD_RULES.map((rule, i) => {
+                const passed = ruleResults[i];
+                return (
+                  <li
+                    key={rule.label}
+                    className={`flex items-center gap-1.5 text-xs font-medium transition-colors ${
+                      passed ? 'text-emerald-600' : 'text-slate-500'
+                    }`}
+                  >
+                    {passed ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 stroke-[2.5]" />
+                    ) : (
+                      <span className="w-3.5 h-3.5 flex items-center justify-center flex-shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
+                      </span>
+                    )}
+                    {rule.label}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {/*
+            Error message:
+            - When field is empty and submitted: "Password is required."
+            - When user submitted with failing rules: show custom combined error message
+          */}
+          {fieldErrors.password && !passwordHasInput && (
+            <p className="mt-1 text-xs text-red-500">Password is required.</p>
+          )}
+          {fieldErrors.password && passwordHasInput && !allRulesPassed && (
             <p className="mt-1 text-xs text-red-500">{fieldErrors.password}</p>
           )}
         </div>
 
-        {/* Role */}
+        {/* ── Role ──────────────────────────────────────────────────────── */}
         <div>
           <label htmlFor="signup-role" className={labelBase}>
             I am a
@@ -191,7 +234,9 @@ export function StepCommonFields({
               name="role"
               value={formData.role}
               onChange={onChange}
-              className={`${fieldErrors.role ? inputError : inputNormal} appearance-none cursor-pointer pr-10`}
+              className={`${
+                fieldErrors.role ? inputErrorCls : inputNormal
+              } appearance-none cursor-pointer pr-10`}
             >
               <option value="">Select your profession</option>
               {ROLE_OPTIONS.map((opt) => (
@@ -209,7 +254,7 @@ export function StepCommonFields({
           )}
         </div>
 
-        {/* CTA */}
+        {/* ── CTA ───────────────────────────────────────────────────────── */}
         <button
           type="button"
           onClick={onNext}
@@ -219,7 +264,7 @@ export function StepCommonFields({
         </button>
       </div>
 
-      {/* Footer */}
+      {/* ── Footer ────────────────────────────────────────────────────────── */}
       <div className="text-center mt-5">
         <p className="text-sm text-slate-500">
           Already have an account?{' '}
