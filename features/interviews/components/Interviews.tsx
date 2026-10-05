@@ -13,17 +13,18 @@ interface ActionCardProps {
 const ActionCard = ({ icon, title, subtitle, onClick }: ActionCardProps) => (
     <div
         onClick={onClick}
-        className="bg-[#F9FAFB] hover:bg-[#F3F4F6] border border-transparent hover:border-zinc-200 transition-all rounded-lg p-4 flex items-center gap-4 cursor-pointer group h-[88px]"
+        className="flex flex-col items-center justify-center sm:flex-row sm:items-center sm:justify-start gap-2 sm:gap-4 cursor-pointer group bg-[#F9FAFB] hover:bg-[#F3F4F6] border border-transparent hover:border-zinc-200 transition-all rounded-lg p-2.5 sm:p-4 min-w-0"
     >
-        <div className="w-10 h-10 bg-black text-white rounded-[8px] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
+        <div className="w-9 h-9 sm:w-10 sm:h-10 bg-black text-white rounded-[8px] flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
             {icon}
         </div>
-        <div>
-            <h3 className="text-[14px] font-bold text-zinc-900 leading-tight mb-0.5">{title}</h3>
-            <p className="text-[11px] text-zinc-500 font-medium">{subtitle}</p>
+        <div className="min-w-0 text-center sm:text-left">
+            <h3 className="text-[11px] sm:text-[14px] font-bold text-zinc-900 leading-tight mb-0 sm:mb-0.5 truncate">{title}</h3>
+            <p className="hidden sm:block text-[11px] text-zinc-500 font-medium">{subtitle}</p>
         </div>
     </div>
 );
+
 
 interface MeetingItemProps {
     name: string;
@@ -33,26 +34,26 @@ interface MeetingItemProps {
 }
 
 const MeetingItem = ({ name, date, role, onViewDetails }: MeetingItemProps) => (
-    <div className="bg-white border border-zinc-100 rounded-lg p-5 flex items-center justify-between shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-shadow">
-        <div>
-            <h3 className="text-[15px] font-bold text-zinc-900 mb-1.5">{name}</h3>
-            <div className="flex items-center gap-4 text-zinc-500 text-[12px]">
+    <div className="bg-white border border-zinc-100 rounded-lg p-3.5 sm:p-5 flex items-center justify-between gap-3 shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.03)] transition-shadow">
+        <div className="min-w-0">
+            <h3 className="text-[13px] sm:text-[15px] font-bold text-zinc-900 mb-1 truncate">{name}</h3>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-500 text-[11px] sm:text-[12px]">
                 <div className="flex items-center gap-1.5">
-                    <CalendarIcon size={13} />
+                    <CalendarIcon size={12} />
                     <span>{date}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                    <CheckSquare size={13} />
+                    <CheckSquare size={12} />
                     <span>{role}</span>
                 </div>
             </div>
         </div>
         <button
             onClick={onViewDetails}
-            className="bg-[#EBF2FF] hover:bg-[#DEE9FD] text-[#2F65E4] px-5 py-2 rounded-md text-[12px] font-semibold transition-colors flex items-center gap-1.5"
+            className="shrink-0 bg-[#EBF2FF] hover:bg-[#DEE9FD] text-[#2F65E4] px-3 sm:px-5 py-2 rounded-md text-[11px] sm:text-[12px] font-semibold transition-colors flex items-center gap-1"
         >
-            View Details
-            <ArrowRight size={14} />
+            <span className="hidden xs:inline">View </span>Details
+            <ArrowRight size={13} />
         </button>
     </div>
 );
@@ -103,25 +104,25 @@ const Interviews = () => {
                 <div className="flex-1 flex flex-col min-w-0 overflow-hidden px-4 md:px-6 xl:px-10 pt-1 pb-2">
 
                     {/* Static Header Area */}
-                    <div className="shrink-0 mb-4 content-scrollable overflow-y-auto no-scrollbar max-h-full">
-                        <h1 className="text-[20px] md:text-[24px] font-bold text-zinc-900 mb-4 xl:mb-6">Meetings</h1>
+                    <div className="shrink-0 mb-3">
+                        <h1 className="text-[18px] md:text-[24px] font-bold text-zinc-900 mb-3 xl:mb-5">Meetings</h1>
 
-                        {/* Top Actions - Responsive Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 mb-6 xl:mb-10">
+                        {/* Top Actions - 3 equal cols on ALL screen sizes, compact on mobile */}
+                        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:gap-5 mb-4 xl:mb-8">
                             <ActionCard
-                                icon={<Video size={20} fill="currentColor" className="text-white" />}
+                                icon={<Video size={16} fill="currentColor" className="text-white sm:w-5 sm:h-5" />}
                                 title="New Meeting"
                                 subtitle="Start New Meeting"
                                 onClick={() => setModalOpen('new')}
                             />
                             <ActionCard
-                                icon={<Plus size={20} strokeWidth={3} />}
+                                icon={<Plus size={16} strokeWidth={3} className="sm:w-5 sm:h-5" />}
                                 title="Join Meeting"
                                 subtitle="Via Invitation Link"
                                 onClick={() => setModalOpen('join')}
                             />
                             <ActionCard
-                                icon={<CalendarIcon size={20} strokeWidth={2.5} />}
+                                icon={<CalendarIcon size={16} strokeWidth={2.5} className="sm:w-5 sm:h-5" />}
                                 title="Schedule Meeting"
                                 subtitle="Plan Your Meeting"
                                 onClick={() => setModalOpen('schedule')}
@@ -130,8 +131,8 @@ const Interviews = () => {
 
                         {/* Section Header */}
                         <div>
-                            <h2 className="text-[15px] xl:text-[16px] font-bold text-zinc-900 mb-1">You have 6 meetings today!</h2>
-                            <p className="text-[12px] text-zinc-400">2 hours left for the next meeting</p>
+                            <h2 className="text-[13px] sm:text-[15px] xl:text-[16px] font-bold text-zinc-900 mb-0.5">You have 6 meetings today!</h2>
+                            <p className="text-[11px] sm:text-[12px] text-zinc-400">2 hours left for the next meeting</p>
                         </div>
                     </div>
 
